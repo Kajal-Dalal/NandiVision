@@ -1,0 +1,361 @@
+@model NandiVision.Models.ViewModels.DashboardViewModel
+@{
+    ViewData["Title"] = Model.IsAdmin ? "Admin Dashboard" : "My Dashboard";
+}
+
+<div class="container-fluid py-4 px-3 px-md-4">
+
+    <!-- ── Header ── -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 mb-4 anim-fade-up">
+        <div>
+            <h1 class="h3 fw-800 mb-1">
+                @(Model.IsAdmin ? "Admin Dashboard" : "My Dashboard")
+            </h1>
+            <p class="text-muted mb-0 small">
+                @(Model.IsAdmin ? "System-wide overview and analytics" : "Your personal prediction history and stats")
+            </p>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            <a asp-action="Analytics" class="btn btn-outline-primary btn-sm">
+                <i class="fas fa-chart-line me-1"></i>Analytics
+            </a>
+            <a asp-controller="Prediction" asp-action="Upload" class="btn btn-primary btn-sm">
+                <i class="fas fa-camera me-1"></i>New Analysis
+            </a>
+        </div>
+    </div>
+
+    <!-- ── Stat Cards ── -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3 anim-fade-up">
+            <div class="stat-card" style="background:linear-gradient(135deg,#2563eb,#1d4ed8);">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="stat-value counter"
+                             data-target="@(Model.IsAdmin ? Model.TotalPredictions : Model.UserPredictions)">0</div>
+                        <div class="stat-label">@(Model.IsAdmin ? "Total" : "My") Predictions</div>
+                    </div>
+                    <div class="stat-icon"><i class="fas fa-brain"></i></div>
+                </div>
+            </div>
+        </div>
+
+        @if (Model.IsAdmin)
+        {
+            <div class="col-6 col-lg-3 anim-fade-up anim-delay-1">
+                <div class="stat-card" style="background:linear-gradient(135deg,#059669,#047857);">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <div class="stat-value counter" data-target="@Model.TotalUsers">0</div>
+                            <div class="stat-label">Total Users</div>
+                        </div>
+                        <div class="stat-icon"><i class="fas fa-users"></i></div>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <div class="col-6 col-lg-3 anim-fade-up anim-delay-2">
+            <div class="stat-card" style="background:linear-gradient(135deg,#0891b2,#0e7490);">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="stat-value">@Model.AverageConfidence.ToString("F1")%</div>
+                        <div class="stat-label">Avg Confidence</div>
+                    </div>
+                    <div class="stat-icon"><i class="fas fa-chart-line"></i></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-3 anim-fade-up anim-delay-3">
+            <div class="stat-card" style="background:linear-gradient(135deg,#d97706,#b45309);">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="stat-value" style="font-size:1.2rem;word-break:break-word;">
+                            @(string.IsNullOrEmpty(Model.MostPredictedBreed) ? "—" : Model.MostPredictedBreed)
+                        </div>
+                        <div class="stat-label">Top Breed</div>
+                    </div>
+                    <div class="stat-icon"><i class="fas fa-trophy"></i></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Charts ── -->
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-xl-8 anim-fade-up">
+            <div class="card border-0 h-100">
+                <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <span class="fw-700 d-flex align-items-center gap-2">
+                        <i class="fas fa-chart-area text-primary"></i>Prediction Trends
+                    </span>
+                    <div class="btn-group btn-group-sm">
+                        <button class="btn btn-outline-primary active" onclick="loadTrend('daily',7,this)">7D</button>
+                        <button class="btn btn-outline-primary" onclick="loadTrend('daily',30,this)">30D</button>
+                        <button class="btn btn-outline-primary" onclick="loadTrend('hourly',1,this)">24H</button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <canvas id="trendsChart" style="height:280px;"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-xl-4 anim-fade-up anim-delay-1">
+            <div class="card border-0 h-100">
+                <div class="card-header fw-700 d-flex align-items-center gap-2">
+                    <i class="fas fa-chart-pie text-primary"></i>Breed Distribution
+                </div>
+                <div class="card-body d-flex align-items-center justify-content-center">
+                    <canvas id="breedChart" style="max-height:260px;"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Activity + Status ── -->
+    <div class="row g-3">
+        <div class="col-12 col-lg-8 anim-fade-up">
+            <div class="card border-0 h-100">
+                <div class="card-header d-flex justify-content-between align-items-center fw-700">
+                    <span class="d-flex align-items-center gap-2">
+                        <i class="fas fa-clock text-primary"></i>Recent Activity
+                    </span>
+                    <button class="btn btn-sm btn-outline-primary" onclick="refreshActivity()">
+                        <i class="fas fa-sync-alt me-1"></i>Refresh
+                    </button>
+                </div>
+                <div class="card-body p-0" id="recentActivity">
+                    @if (Model.RecentPredictions.Any())
+                    {
+                        @foreach (var p in Model.RecentPredictions.Take(6))
+                        {
+                            var cc = p.ConfidenceScore >= 80 ? "high" : p.ConfidenceScore >= 60 ? "medium" : "low";
+                            <div class="activity-item">
+                                @if (!string.IsNullOrEmpty(p.ImagePath))
+                                {
+                                    <img src="@p.ImagePath" alt="@p.PredictedBreed" class="activity-thumb" />
+                                }
+                                else
+                                {
+                                    <div class="activity-thumb-placeholder">
+                                        <i class="fas fa-cow"></i>
+                                    </div>
+                                }
+                                <div class="flex-grow-1 min-w-0">
+                                    <div class="fw-700 text-truncate">@p.PredictedBreed</div>
+                                    <div class="text-muted small">
+                                        @if (Model.IsAdmin && p.User != null)
+                                        {
+                                            <span>@p.User.Name · </span>
+                                        }
+                                        @p.CreatedAt.ToString("MMM dd, h:mm tt")
+                                    </div>
+                                </div>
+                                <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                                    <span class="conf-badge @cc">@p.ConfidenceScore.ToString("F1")%</span>
+                                    <a href="@Url.Action("Result","Prediction",new{id=p.Id})"
+                                       class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="text-center py-5">
+                            <div style="width:64px;height:64px;background:#f1f5f9;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;">
+                                <i class="fas fa-history text-muted fs-4"></i>
+                            </div>
+                            <p class="text-muted mb-3">No predictions yet</p>
+                            <a asp-controller="Prediction" asp-action="Upload" class="btn btn-primary btn-sm">
+                                <i class="fas fa-camera me-2"></i>Analyze First Image
+                            </a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-4">
+            <div class="row g-3">
+                <!-- System Status -->
+                <div class="col-12 anim-fade-up anim-delay-1">
+                    <div class="card border-0">
+                        <div class="card-header fw-700 d-flex align-items-center gap-2">
+                            <i class="fas fa-heartbeat text-primary"></i>System Status
+                        </div>
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <span class="fw-600 small">AI Service</span>
+                                <span class="badge bg-secondary" id="apiStatus">Checking...</span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <span class="fw-600 small">Database</span>
+                                <span class="badge" style="background:#d1fae5;color:#065f46;">Online</span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="fw-600 small">Last Refresh</span>
+                                <span class="text-muted small" id="lastUpdate">—</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="col-12 anim-fade-up anim-delay-2">
+                    <div class="card border-0">
+                        <div class="card-header fw-700 d-flex align-items-center gap-2">
+                            <i class="fas fa-bolt text-primary"></i>Quick Actions
+                        </div>
+                        <div class="card-body">
+                            <div class="d-grid gap-2">
+                                <a asp-controller="Prediction" asp-action="Upload" class="btn btn-primary">
+                                    <i class="fas fa-camera me-2"></i>Analyze Image
+                                </a>
+                                <a asp-controller="Prediction" asp-action="History" class="btn btn-outline-secondary">
+                                    <i class="fas fa-history me-2"></i>View History
+                                </a>
+                                @if (Model.IsAdmin)
+                                {
+                                    <a asp-controller="Admin" asp-action="Index" class="btn btn-outline-primary">
+                                        <i class="fas fa-shield-alt me-2"></i>Admin Panel
+                                    </a>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+@section Scripts {
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+let trendsChart, breedChart;
+
+const COLORS = ['#2563eb','#10b981','#f59e0b','#ef4444','#8b5cf6','#0891b2','#d97706','#be185d','#059669','#7c3aed'];
+
+document.addEventListener('DOMContentLoaded', () => {
+    initCharts();
+    loadTrend('daily', 7, document.querySelector('.btn-group .btn'));
+    loadBreedChart();
+    refreshStatus();
+    setInterval(refreshStatus, 30000);
+    initSignalR();
+});
+
+function initCharts() {
+    const tCtx = document.getElementById('trendsChart').getContext('2d');
+    trendsChart = new Chart(tCtx, {
+        type: 'line',
+        data: { labels: [], datasets: [{ label: 'Predictions', data: [],
+            borderColor: '#2563eb', backgroundColor: 'rgba(37,99,235,.08)',
+            tension: 0.4, fill: true, pointBackgroundColor: '#2563eb',
+            pointRadius: 4, pointHoverRadius: 6 }] },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                x: { grid: { display: false }, ticks: { font: { size: 11 } } },
+                y: { beginAtZero: true, grid: { color: '#f1f5f9' },
+                     ticks: { stepSize: 1, font: { size: 11 } } }
+            }
+        }
+    });
+
+    const bCtx = document.getElementById('breedChart').getContext('2d');
+    breedChart = new Chart(bCtx, {
+        type: 'doughnut',
+        data: { labels: [], datasets: [{ data: [], backgroundColor: COLORS,
+            borderWidth: 2, borderColor: '#fff', hoverOffset: 6 }] },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'bottom', labels: { boxWidth: 10, padding: 12, font: { size: 11 } } }
+            },
+            cutout: '65%'
+        }
+    });
+}
+
+async function loadTrend(type, days, btn) {
+    try {
+        const res  = await fetch(`@Url.Action("GetChartData")?chartType=${type}&days=${days}`);
+        const data = await res.json();
+        trendsChart.data.labels = data.labels;
+        trendsChart.data.datasets[0].data  = data.data;
+        trendsChart.data.datasets[0].label = data.title;
+        trendsChart.update();
+        document.querySelectorAll('.btn-group .btn').forEach(b => b.classList.remove('active'));
+        if (btn) btn.classList.add('active');
+    } catch(e) { console.error(e); }
+}
+
+async function loadBreedChart() {
+    try {
+        const res  = await fetch('@Url.Action("GetChartData")?chartType=breeds');
+        const data = await res.json();
+        breedChart.data.labels = data.labels;
+        breedChart.data.datasets[0].data = data.data;
+        breedChart.update();
+    } catch(e) { console.error(e); }
+}
+
+async function refreshStatus() {
+    try {
+        const res   = await fetch('@Url.Action("GetSystemStats")');
+        const stats = await res.json();
+        const el = document.getElementById('apiStatus');
+        el.textContent  = stats.apiStatus ? 'Online' : 'Offline';
+        el.style.background = stats.apiStatus ? '#d1fae5' : '#fee2e2';
+        el.style.color      = stats.apiStatus ? '#065f46' : '#991b1b';
+        document.getElementById('lastUpdate').textContent = new Date(stats.lastUpdate).toLocaleTimeString();
+    } catch(e) { console.error(e); }
+}
+
+async function refreshActivity() {
+    try {
+        const res  = await fetch('@Url.Action("GetRecentActivity")');
+        const list = await res.json();
+        const container = document.getElementById('recentActivity');
+        if (!list.length) {
+            container.innerHTML = `<div class="text-center py-5"><p class="text-muted">No predictions yet</p></div>`;
+            return;
+        }
+        container.innerHTML = list.map(a => {
+            const cc = a.confidence >= 80 ? 'high' : a.confidence >= 60 ? 'medium' : 'low';
+            return `
+            <div class="activity-item">
+                <div class="activity-thumb-placeholder"><i class="fas fa-cow"></i></div>
+                <div class="flex-grow-1 min-w-0">
+                    <div class="fw-700 text-truncate">${a.breed}</div>
+                    <div class="text-muted small">${a.timestamp}</div>
+                </div>
+                <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                    <span class="conf-badge ${cc}">${a.confidence.toFixed(1)}%</span>
+                    <a href="@Url.Action("Result","Prediction")/${a.id}" class="btn btn-sm btn-outline-primary">
+                        <i class="fas fa-eye"></i>
+                    </a>
+                </div>
+            </div>`;
+        }).join('');
+    } catch(e) { console.error(e); }
+}
+
+function initSignalR() {
+    const conn = new signalR.HubConnectionBuilder().withUrl('/dashboardHub').build();
+    conn.on('NewPrediction', d => {
+        refreshActivity();
+        refreshStatus();
+        loadBreedChart();
+    });
+    conn.start().catch(e => console.warn('SignalR:', e));
+}
+</script>
+}

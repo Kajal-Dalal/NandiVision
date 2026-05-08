@@ -1,0 +1,41 @@
+# Build outputs
+bin/
+obj/
+*.user
+*.suo
+.vs/
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.env
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+env/
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Secrets / config overrides
+appsettings.Development.json
+*.pfx
+*.p12
+
+# NuGet
+*.nupkg
+packages/
+
+# Rider / JetBrains
+.idea/
+
+# VS Code
+.vscode/

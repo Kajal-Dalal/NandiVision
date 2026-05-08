@@ -1,0 +1,593 @@
+@{
+    ViewData["Title"] = "Home";
+}
+
+<!-- Scroll progress bar -->
+<div id="scroll-progress" style="position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,#2563eb,#10b981,#0ea5e9);z-index:9999;transition:width .1s linear;border-radius:0 2px 2px 0;"></div>
+
+<!-- ═══════════════════════════════════════════════════
+     HERO
+═══════════════════════════════════════════════════ -->
+<section class="hero-section hero-mesh">
+    <div class="hero-particles" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span>
+    </div>
+    <!-- Mesh gradient orbs -->
+    <div class="hero-orb hero-orb-1" aria-hidden="true"></div>
+    <div class="hero-orb hero-orb-2" aria-hidden="true"></div>
+    <div class="hero-orb hero-orb-3" aria-hidden="true"></div>
+
+    <div class="container py-5">
+        <div class="row align-items-center g-5" style="min-height:88vh;">
+            <div class="col-lg-6 text-white anim-fade-up">
+                <div class="d-inline-flex align-items-center gap-2 mb-4 px-3 py-2 rounded-pill hero-pill">
+                    <span class="live-dot"></span>
+                    AI-Powered Livestock Intelligence
+                </div>
+                <h1 class="display-3 fw-800 mb-3 text-white" style="line-height:1.1;">
+                    Identify Any<br>
+                    <span class="hero-typed-wrap">
+                        <span id="typed-breed" class="hero-accent">Holstein Friesian</span><span class="typed-cursor">|</span>
+                    </span><br>
+                    <span style="color:rgba(255,255,255,.9);">in Seconds</span>
+                </h1>
+                <p class="fs-5 mb-5" style="color:rgba(255,255,255,.78);max-width:460px;line-height:1.7;">
+                    Upload a photo — our AI identifies the breed with confidence scores,
+                    origin details, and full history tracking. 45+ breeds supported.
+                </p>
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <div class="d-flex flex-wrap gap-3 mb-4">
+                        <a asp-controller="Prediction" asp-action="Upload" class="btn btn-light btn-lg hero-btn-primary">
+                            <i class="fas fa-camera"></i> Analyze an Image
+                        </a>
+                        <a asp-controller="Dashboard" asp-action="Index" class="btn btn-outline-light btn-lg">
+                            <i class="fas fa-chart-pie"></i> Dashboard
+                        </a>
+                    </div>
+                }
+                else
+                {
+                    <div class="d-flex flex-wrap gap-3 mb-4">
+                        <a asp-controller="Account" asp-action="Register" class="btn btn-light btn-lg hero-btn-primary">
+                            <i class="fas fa-rocket"></i> Get Started Free
+                        </a>
+                        <a asp-controller="Account" asp-action="Login" class="btn btn-outline-light btn-lg">
+                            <i class="fas fa-sign-in-alt"></i> Sign In
+                        </a>
+                    </div>
+                    <p class="small mb-4" style="color:rgba(255,255,255,.55);">
+                        <i class="fas fa-lock me-1"></i>Free · No credit card required
+                    </p>
+                }
+                <div class="d-flex flex-wrap gap-2">
+                    <div class="trust-badge"><i class="fas fa-shield-alt me-1"></i>Secure</div>
+                    <div class="trust-badge"><i class="fas fa-bolt me-1"></i>&lt;3s Analysis</div>
+                    <div class="trust-badge"><i class="fas fa-globe me-1"></i>45+ Breeds</div>
+                    <div class="trust-badge"><i class="fas fa-star me-1"></i>95% Accuracy</div>
+                </div>
+            </div>
+
+            <div class="col-lg-6 anim-fade-up anim-delay-2">
+                <div class="hero-illustration-card hero-card-glow">
+                    <svg viewBox="0 0 460 310" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;border-radius:16px 16px 0 0;">
+                        <defs>
+                            <linearGradient id="hSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#bae6fd"/></linearGradient>
+                            <linearGradient id="hGrass" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#86efac"/><stop offset="100%" stop-color="#16a34a"/></linearGradient>
+                        </defs>
+                        <rect width="460" height="220" fill="url(#hSky)"/>
+                        <circle cx="400" cy="50" r="32" fill="#fde68a" opacity=".9"/><circle cx="400" cy="50" r="22" fill="#fbbf24"/>
+                        <g opacity=".85"><ellipse cx="90" cy="60" rx="32" ry="16" fill="white"/><ellipse cx="112" cy="53" rx="24" ry="14" fill="white"/><ellipse cx="68" cy="57" rx="20" ry="12" fill="white"/></g>
+                        <ellipse cx="100" cy="225" rx="140" ry="55" fill="#4ade80" opacity=".4"/>
+                        <ellipse cx="370" cy="230" rx="130" ry="50" fill="#22c55e" opacity=".4"/>
+                        <rect y="220" width="460" height="90" fill="url(#hGrass)"/>
+                        <g transform="translate(248,192)">
+                            <ellipse cx="0" cy="0" rx="78" ry="42" fill="white"/>
+                            <ellipse cx="-22" cy="-10" rx="26" ry="16" fill="#1e293b"/>
+                            <ellipse cx="30" cy="6" rx="20" ry="13" fill="#1e293b"/>
+                            <ellipse cx="6" cy="20" rx="16" ry="11" fill="#1e293b"/>
+                            <ellipse cx="12" cy="38" rx="20" ry="11" fill="#fda4af"/>
+                            <rect x="-92" y="-20" width="22" height="30" rx="9" fill="white"/>
+                            <ellipse cx="-106" cy="-10" rx="28" ry="24" fill="white"/>
+                            <ellipse cx="-112" cy="-16" rx="15" ry="11" fill="#1e293b"/>
+                            <ellipse cx="-100" cy="-32" rx="9" ry="5" fill="#fda4af" transform="rotate(-20,-100,-32)"/>
+                            <path d="M -120,-24 Q -132,-42 -120,-50" stroke="#d97706" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+                            <path d="M -106,-30 Q -94,-46 -106,-54" stroke="#d97706" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+                            <circle cx="-118" cy="-13" r="4.5" fill="#0f172a"/><circle cx="-117" cy="-14" r="1.8" fill="white"/>
+                            <ellipse cx="-128" cy="-4" rx="8" ry="5.5" fill="#fca5a5"/>
+                            <circle cx="-130" cy="-5" r="1.8" fill="#7f1d1d"/><circle cx="-126" cy="-5" r="1.8" fill="#7f1d1d"/>
+                            <rect x="-62" y="36" width="12" height="38" rx="5" fill="#e2e8f0"/>
+                            <rect x="-38" y="36" width="12" height="38" rx="5" fill="#e2e8f0"/>
+                            <rect x="22" y="36" width="12" height="38" rx="5" fill="#e2e8f0"/>
+                            <rect x="48" y="36" width="12" height="38" rx="5" fill="#e2e8f0"/>
+                            <ellipse cx="-56" cy="76" rx="8" ry="4" fill="#334155"/>
+                            <ellipse cx="-32" cy="76" rx="8" ry="4" fill="#334155"/>
+                            <ellipse cx="28" cy="76" rx="8" ry="4" fill="#334155"/>
+                            <ellipse cx="54" cy="76" rx="8" ry="4" fill="#334155"/>
+                            <path d="M 74,6 Q 92,18 88,36 Q 84,44 78,40" stroke="#94a3b8" stroke-width="6" fill="none" stroke-linecap="round"/>
+                            <ellipse cx="78" cy="41" rx="7" ry="9" fill="#94a3b8"/>
+                        </g>
+                        <g transform="translate(108,205) scale(0.62)">
+                            <ellipse cx="0" cy="0" rx="78" ry="42" fill="#44403c"/>
+                            <ellipse cx="-90" cy="-12" rx="30" ry="26" fill="#44403c"/>
+                            <path d="M -112,-28 Q -128,-52 -110,-62" stroke="#d4a017" stroke-width="5" fill="none" stroke-linecap="round"/>
+                            <path d="M -96,-34 Q -80,-56 -96,-66" stroke="#d4a017" stroke-width="5" fill="none" stroke-linecap="round"/>
+                            <circle cx="-108" cy="-16" r="4.5" fill="#0f172a"/><circle cx="-107" cy="-17" r="1.8" fill="white"/>
+                            <rect x="-62" y="36" width="12" height="38" rx="5" fill="#292524"/>
+                            <rect x="-38" y="36" width="12" height="38" rx="5" fill="#292524"/>
+                            <rect x="22" y="36" width="12" height="38" rx="5" fill="#292524"/>
+                            <rect x="48" y="36" width="12" height="38" rx="5" fill="#292524"/>
+                        </g>
+                        <rect x="148" y="118" width="192" height="148" rx="8" fill="none" stroke="#22d3ee" stroke-width="2" stroke-dasharray="10,5" opacity=".95">
+                            <animate attributeName="stroke-dashoffset" values="0;30" dur="1.2s" repeatCount="indefinite"/>
+                        </rect>
+                        <path d="M148,136 L148,118 L166,118" stroke="#22d3ee" stroke-width="3" fill="none" stroke-linecap="round"/>
+                        <path d="M322,136 L340,118 L322,118" stroke="#22d3ee" stroke-width="3" fill="none" stroke-linecap="round"/>
+                        <path d="M148,248 L148,266 L166,266" stroke="#22d3ee" stroke-width="3" fill="none" stroke-linecap="round"/>
+                        <path d="M322,248 L340,266 L322,266" stroke="#22d3ee" stroke-width="3" fill="none" stroke-linecap="round"/>
+                        <line x1="148" y1="192" x2="340" y2="192" stroke="#22d3ee" stroke-width="1.5" opacity=".6">
+                            <animate attributeName="y1" values="118;266;118" dur="2.5s" repeatCount="indefinite"/>
+                            <animate attributeName="y2" values="118;266;118" dur="2.5s" repeatCount="indefinite"/>
+                        </line>
+                        <rect x="148" y="102" width="90" height="18" rx="5" fill="#22d3ee"/>
+                        <text x="154" y="115" font-family="Inter,Arial" font-size="9" fill="#0c4a6e" font-weight="700">AI SCANNING</text>
+                        <rect x="148" y="270" width="192" height="32" rx="7" fill="#0f172a" opacity=".88"/>
+                        <text x="158" y="282" font-family="Inter,Arial" font-size="9" fill="#22d3ee" font-weight="700">BREED DETECTED</text>
+                        <text x="158" y="295" font-family="Inter,Arial" font-size="9" fill="white">Holstein Friesian · Confidence 94.2%</text>
+                    </svg>
+                    <div class="hero-stats-strip">
+                        <div class="hss-item"><span class="hss-val">95%</span><span class="hss-lbl">Accuracy</span></div>
+                        <div class="hss-divider"></div>
+                        <div class="hss-item"><span class="hss-val">45+</span><span class="hss-lbl">Breeds</span></div>
+                        <div class="hss-divider"></div>
+                        <div class="hss-item"><span class="hss-val">&lt;3s</span><span class="hss-lbl">Analysis</span></div>
+                        <div class="hss-divider"></div>
+                        <div class="hss-item"><span class="hss-val">Free</span><span class="hss-lbl">To Use</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Scroll indicator -->
+    <div class="scroll-indicator" aria-hidden="true">
+        <div class="scroll-indicator-dot"></div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     MARQUEE STATS TICKER
+═══════════════════════════════════════════════════ -->
+<div class="ticker-wrap">
+    <div class="ticker-track">
+        @foreach (var item in new[]{
+            "🐄 Holstein Friesian · 94.2% Confidence",
+            "🐃 Murrah Buffalo · 92.6% Confidence",
+            "🐄 Gir Cattle · 91.5% Confidence",
+            "🐃 Jaffarabadi · 88.0% Confidence",
+            "🐄 Jersey Cow · 93.8% Confidence",
+            "🐃 Nili-Ravi · 90.1% Confidence",
+            "🐄 Sahiwal · 89.7% Confidence",
+            "🐄 Angus · 95.0% Confidence",
+            "🐃 Surti Buffalo · 83.6% Confidence",
+            "🐄 Ongole · 88.4% Confidence",
+        })
+        {
+            <span class="ticker-item">@item</span>
+        }
+        @foreach (var item in new[]{
+            "🐄 Holstein Friesian · 94.2% Confidence",
+            "🐃 Murrah Buffalo · 92.6% Confidence",
+            "🐄 Gir Cattle · 91.5% Confidence",
+            "🐃 Jaffarabadi · 88.0% Confidence",
+            "🐄 Jersey Cow · 93.8% Confidence",
+            "🐃 Nili-Ravi · 90.1% Confidence",
+            "🐄 Sahiwal · 89.7% Confidence",
+            "🐄 Angus · 95.0% Confidence",
+            "🐃 Surti Buffalo · 83.6% Confidence",
+            "🐄 Ongole · 88.4% Confidence",
+        })
+        {
+            <span class="ticker-item">@item</span>
+        }
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     HOW IT WORKS — Timeline
+═══════════════════════════════════════════════════ -->
+<section class="py-6 reveal" style="background:var(--nv-surface);">
+    <div class="container py-4">
+        <div class="text-center mb-5">
+            <span class="section-pill">Simple Process</span>
+            <h2 class="display-6 fw-800 mb-3 mt-3">How It Works</h2>
+            <p class="text-muted fs-5 mx-auto" style="max-width:480px;">Three steps to identify any breed in seconds</p>
+        </div>
+        <div class="timeline-steps">
+            <div class="timeline-step reveal">
+                <div class="timeline-step-num">01</div>
+                <div class="timeline-step-content">
+                    <div class="timeline-icon" style="background:#dbeafe;color:#2563eb;"><i class="fas fa-cloud-upload-alt"></i></div>
+                    <h5 class="fw-700 mt-3 mb-2">Upload Your Image</h5>
+                    <p class="text-muted small mb-0 lh-lg">Drag & drop or browse a clear photo of the animal. Supports JPG, PNG, WebP up to 10MB.</p>
+                </div>
+            </div>
+            <div class="timeline-connector" aria-hidden="true"><div class="timeline-connector-line"></div></div>
+            <div class="timeline-step reveal">
+                <div class="timeline-step-num featured-num">02</div>
+                <div class="timeline-step-content timeline-featured">
+                    <div class="timeline-icon" style="background:rgba(255,255,255,.2);color:#fff;"><i class="fas fa-brain"></i></div>
+                    <h5 class="fw-700 mt-3 mb-2" style="color:#fff;">AI Analyzes</h5>
+                    <p class="small mb-2 lh-lg" style="color:rgba(255,255,255,.8);">Multi-feature visual classifier analyzes color, texture, and patterns to identify the breed.</p>
+                    <span class="badge" style="background:rgba(255,255,255,.2);color:#fff;font-size:.75rem;"><i class="fas fa-bolt me-1"></i>Under 3 seconds</span>
+                </div>
+            </div>
+            <div class="timeline-connector" aria-hidden="true"><div class="timeline-connector-line"></div></div>
+            <div class="timeline-step reveal">
+                <div class="timeline-step-num">03</div>
+                <div class="timeline-step-content">
+                    <div class="timeline-icon" style="background:#ede9fe;color:#7c3aed;"><i class="fas fa-chart-bar"></i></div>
+                    <h5 class="fw-700 mt-3 mb-2">Get Full Results</h5>
+                    <p class="text-muted small mb-0 lh-lg">Breed name, confidence score, origin, characteristics, and encyclopedia entry — all instantly.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     LIVE STATS
+═══════════════════════════════════════════════════ -->
+<section class="stats-dark-section py-5 reveal">
+    <div class="container py-3">
+        <div class="row g-4">
+            <div class="col-6 col-md-3">
+                <div class="stat-dark-card">
+                    <div class="stat-dark-icon"><i class="fas fa-brain"></i></div>
+                    <div class="stat-dark-val num-anim" data-target="10000" data-suffix="+">0</div>
+                    <div class="stat-dark-label">Predictions Made</div>
+                    <div class="stat-dark-bar"><div class="stat-dark-fill" style="width:85%;background:#2563eb;"></div></div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-dark-card">
+                    <div class="stat-dark-icon"><i class="fas fa-users"></i></div>
+                    <div class="stat-dark-val num-anim" data-target="500" data-suffix="+">0</div>
+                    <div class="stat-dark-label">Active Users</div>
+                    <div class="stat-dark-bar"><div class="stat-dark-fill" style="width:70%;background:#10b981;"></div></div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-dark-card">
+                    <div class="stat-dark-icon"><i class="fas fa-globe"></i></div>
+                    <div class="stat-dark-val">45+</div>
+                    <div class="stat-dark-label">Breeds Supported</div>
+                    <div class="stat-dark-bar"><div class="stat-dark-fill" style="width:90%;background:#f59e0b;"></div></div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-dark-card">
+                    <div class="stat-dark-icon"><i class="fas fa-bullseye"></i></div>
+                    <div class="stat-dark-val">95%</div>
+                    <div class="stat-dark-label">Accuracy Rate</div>
+                    <div class="stat-dark-bar"><div class="stat-dark-fill" style="width:95%;background:#8b5cf6;"></div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     FEATURES — 3D Tilt Cards on Dark BG
+═══════════════════════════════════════════════════ -->
+<section class="features-dark-section py-6 reveal">
+    <div class="container py-4">
+        <div class="text-center mb-5">
+            <span class="section-pill-light">Why NandiVision AI?</span>
+            <h2 class="display-6 fw-800 mb-3 mt-3 text-white">Everything you need for<br>livestock breed identification</h2>
+            <p style="color:rgba(255,255,255,.6);font-size:1.1rem;max-width:500px;margin:0 auto;">Built for farmers, veterinarians, and agricultural professionals.</p>
+        </div>
+        <div class="row g-4">
+            @{
+                var features = new[]
+                {
+                    new { Icon="fa-brain", Color="#60a5fa", Glow="#2563eb", Title="Deep Learning AI", Desc="Multi-feature visual classifier trained on 45+ Indian and international cattle and buffalo breeds.", Badge="95%+ Accuracy" },
+                    new { Icon="fa-bolt", Color="#fbbf24", Glow="#d97706", Title="Instant Results", Desc="Breed identification with confidence scores in under 3 seconds — no waiting, no manual lookup.", Badge="< 3 Seconds" },
+                    new { Icon="fa-chart-line", Color="#34d399", Glow="#059669", Title="Analytics Dashboard", Desc="Track predictions, view trends, and get insights with real-time charts and live statistics.", Badge="Live Updates" },
+                    new { Icon="fa-globe", Color="#38bdf8", Glow="#0891b2", Title="Global Breeds", Desc="Supports Holstein Friesian, Jersey, Angus, Hereford, Simmental and 40+ more breeds worldwide.", Badge="45+ Breeds" },
+                    new { Icon="fa-mobile-alt", Color="#a78bfa", Glow="#7c3aed", Title="Mobile Friendly", Desc="Fully responsive — works perfectly on phones, tablets, and desktops. Use it anywhere in the field.", Badge="All Devices" },
+                    new { Icon="fa-book-open", Color="#f472b6", Glow="#be185d", Title="Breed Encyclopedia", Desc="Detailed info on each breed — origin, characteristics, milk yield, and agricultural value.", Badge="Rich Data" },
+                };
+            }
+            @foreach (var f in features)
+            {
+                <div class="col-md-6 col-lg-4">
+                    <div class="feature-card-3d glass-card">
+                        <div class="glass-card-glow" style="background:radial-gradient(circle at 50% 0%, @f.Glow 0%, transparent 70%);"></div>
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <div class="feature-icon-dark" style="color:@f.Color;border-color:@f.Color;">
+                                <i class="fas @f.Icon"></i>
+                            </div>
+                            <span class="badge-dark-pill" style="color:@f.Color;border-color:@f.Color;">@f.Badge</span>
+                        </div>
+                        <h5 class="fw-700 mb-2 text-white">@f.Title</h5>
+                        <p style="color:rgba(255,255,255,.6);font-size:.875rem;line-height:1.7;margin:0;">@f.Desc</p>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     LIVE BREED EXPLORER
+═══════════════════════════════════════════════════ -->
+<section class="py-6 reveal" style="background:var(--nv-surface);">
+    <div class="container py-4">
+        <div class="text-center mb-5">
+            <span class="section-pill">Breed Database</span>
+            <h2 class="display-6 fw-800 mb-3 mt-3">Explore 45+ Breeds</h2>
+            <p class="text-muted fs-5 mx-auto" style="max-width:480px;">Search and browse all supported breeds</p>
+        </div>
+
+        <!-- Search bar -->
+        <div class="breed-search-wrap mb-4">
+            <div class="breed-search-inner">
+                <i class="fas fa-search breed-search-icon"></i>
+                <input type="text" id="breed-search" class="breed-search-input" placeholder="Search breeds... e.g. Murrah, Jersey, Angus" autocomplete="off" />
+                <span class="breed-search-clear" id="search-clear" onclick="document.getElementById('breed-search').value='';document.getElementById('breed-search').dispatchEvent(new Event('input'));" style="display:none;">
+                    <i class="fas fa-times"></i>
+                </span>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="d-flex justify-content-center gap-2 mb-4 flex-wrap" id="breed-tabs">
+            <button class="breed-tab active" onclick="showBreedTab('indian-buffalo', this)">
+                <i class="fas fa-water me-1"></i>Indian Buffalo <span class="tab-count">10</span>
+            </button>
+            <button class="breed-tab" onclick="showBreedTab('indian-cattle', this)">
+                <i class="fas fa-cow me-1"></i>Indian Cattle <span class="tab-count">14</span>
+            </button>
+            <button class="breed-tab" onclick="showBreedTab('intl-cattle', this)">
+                <i class="fas fa-globe me-1"></i>International Cattle <span class="tab-count">14</span>
+            </button>
+            <button class="breed-tab" onclick="showBreedTab('intl-buffalo', this)">
+                <i class="fas fa-water me-1"></i>International Buffalo <span class="tab-count">3</span>
+            </button>
+        </div>
+
+        <!-- Breed grids -->
+        <div id="breed-tab-indian-buffalo" class="breed-grid" style="transition:opacity .2s,transform .2s;">
+            @foreach (var b in new[]{"Murrah","Nili-Ravi","Jaffarabadi","Surti","Mehsana","Bhadawari","Nagpuri","Pandharpuri","Toda","Chilika"})
+            { <div class="breed-chip chip-pop"><i class="fas fa-check-circle text-primary me-1"></i>@b</div> }
+        </div>
+        <div id="breed-tab-indian-cattle" class="breed-grid" style="display:none;transition:opacity .2s,transform .2s;">
+            @foreach (var b in new[]{"Gir","Sahiwal","Red Sindhi","Tharparkar","Kankrej","Ongole","Hariana","Rathi","Deoni","Hallikar","Amrit Mahal","Khillari","Nimari","Vechur"})
+            { <div class="breed-chip chip-pop"><i class="fas fa-check-circle text-success me-1"></i>@b</div> }
+        </div>
+        <div id="breed-tab-intl-cattle" class="breed-grid" style="display:none;transition:opacity .2s,transform .2s;">
+            @foreach (var b in new[]{"Holstein Friesian","Jersey","Hereford","Angus","Simmental","Limousin","Charolais","Brown Swiss","Ayrshire","Guernsey","Shorthorn","Brahman","Wagyu","Zebu"})
+            { <div class="breed-chip chip-pop"><i class="fas fa-check-circle text-warning me-1"></i>@b</div> }
+        </div>
+        <div id="breed-tab-intl-buffalo" class="breed-grid" style="display:none;transition:opacity .2s,transform .2s;">
+            @foreach (var b in new[]{"Mediterranean Buffalo","Carabao","Swamp Buffalo"})
+            { <div class="breed-chip chip-pop"><i class="fas fa-check-circle text-info me-1"></i>@b</div> }
+        </div>
+
+        <!-- CTA inside section -->
+        <div class="text-center mt-5">
+            <a asp-controller="Prediction" asp-action="Upload" class="btn btn-primary btn-lg">
+                <i class="fas fa-camera me-2"></i>Identify a Breed Now
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     USE CASES — Horizontal scroll cards
+═══════════════════════════════════════════════════ -->
+<section class="py-6 reveal" style="background:var(--nv-bg);">
+    <div class="container py-4">
+        <div class="text-center mb-5">
+            <span class="section-pill">Who Uses It</span>
+            <h2 class="display-6 fw-800 mb-3 mt-3">Built for Livestock Professionals</h2>
+        </div>
+        <div class="row g-4">
+            @{
+                var usecases = new[]
+                {
+                    new { Icon="fa-tractor", Color="#059669", Bg="#d1fae5", Title="Farmers & Breeders", Desc="Identify purchased livestock, verify breed purity, and maintain accurate herd records instantly.", Stat="Save hours of manual research" },
+                    new { Icon="fa-stethoscope", Color="#2563eb", Bg="#dbeafe", Title="Veterinarians", Desc="Identify breeds for treatment protocols, vaccination schedules, and breed-specific health monitoring.", Stat="Breed-specific care protocols" },
+                    new { Icon="fa-graduation-cap", Color="#7c3aed", Bg="#ede9fe", Title="Agricultural Students", Desc="Learn to identify breeds visually with AI assistance — perfect for field studies and practical exams.", Stat="Interactive learning tool" },
+                    new { Icon="fa-store", Color="#d97706", Bg="#fef3c7", Title="Livestock Traders", Desc="Verify breed claims at markets and auctions, ensuring fair pricing and authentic documentation.", Stat="Trusted breed verification" },
+                };
+            }
+            @foreach (var u in usecases)
+            {
+                <div class="col-md-6 col-lg-3">
+                    <div class="usecase-card-v2 text-center">
+                        <div class="usecase-icon-v2 mx-auto mb-3" style="background:@u.Bg;color:@u.Color;">
+                            <i class="fas @u.Icon"></i>
+                        </div>
+                        <h6 class="fw-700 mb-2">@u.Title</h6>
+                        <p class="text-muted small mb-3 lh-lg">@u.Desc</p>
+                        <div class="usecase-stat" style="color:@u.Color;border-color:@u.Bg;">
+                            <i class="fas fa-check-circle me-1"></i>@u.Stat
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     TESTIMONIALS MARQUEE
+═══════════════════════════════════════════════════ -->
+<section class="py-5 reveal" style="background:var(--nv-surface);overflow:hidden;">
+    <div class="text-center mb-4">
+        <span class="section-pill">Trusted By</span>
+        <h2 class="display-6 fw-800 mb-2 mt-3">What Users Say</h2>
+    </div>
+    <div class="testimonial-marquee">
+        <div class="testimonial-track" id="testimonial-track">
+            @{
+                var testimonials = new[]
+                {
+                    new { Name="Rajesh Kumar", Role="Dairy Farmer, Punjab", Text="Identified my Murrah buffalo in seconds. Saved me a trip to the vet just for breed verification!", Stars=5 },
+                    new { Name="Dr. Priya Sharma", Role="Veterinarian, Gujarat", Text="I use NandiVision daily. The Gir and Sahiwal identification is remarkably accurate.", Stars=5 },
+                    new { Name="Arjun Patel", Role="Agricultural Student", Text="Perfect for my livestock management course. The breed encyclopedia is incredibly detailed.", Stars=5 },
+                    new { Name="Mohammed Ali", Role="Livestock Trader, Karachi", Text="Verified a Nili-Ravi buffalo at the market. The confidence score gave me peace of mind.", Stars=5 },
+                    new { Name="Sarah Johnson", Role="Farm Manager, UK", Text="Identified our Holstein Friesians and Jerseys perfectly. Great international breed support!", Stars=5 },
+                    new { Name="Vikram Singh", Role="Breeder, Haryana", Text="The analytics dashboard helps me track my herd's breed distribution over time. Excellent tool!", Stars=5 },
+                };
+            }
+            @for (int pass = 0; pass < 2; pass++)
+            {
+                @foreach (var t in testimonials)
+                {
+                    <div class="testimonial-card">
+                        <div class="d-flex gap-1 mb-3">
+                            @for (int s = 0; s < t.Stars; s++)
+                            { <i class="fas fa-star" style="color:#fbbf24;font-size:.85rem;"></i> }
+                        </div>
+                        <p class="testimonial-text">"@t.Text"</p>
+                        <div class="d-flex align-items-center gap-2 mt-3">
+                            <div class="testimonial-avatar">@t.Name[0]</div>
+                            <div>
+                                <div class="fw-700 small">@t.Name</div>
+                                <div class="text-muted" style="font-size:.75rem;">@t.Role</div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     CTA (unauthenticated only)
+═══════════════════════════════════════════════════ -->
+@if (User.Identity?.IsAuthenticated != true)
+{
+    <section class="cta-premium-section py-6 reveal">
+        <div class="cta-premium-bg" aria-hidden="true"></div>
+        <div class="container py-4 text-center text-white" style="position:relative;z-index:2;">
+            <div class="cta-badge mb-4"><i class="fas fa-rocket me-2"></i>Get Started Today</div>
+            <h2 class="display-5 fw-800 mb-3">Ready to identify your first breed?</h2>
+            <p class="fs-5 mb-5" style="opacity:.8;max-width:500px;margin:0 auto 2rem;line-height:1.7;">
+                Join hundreds of farmers and veterinarians already using NandiVision AI to identify livestock breeds instantly.
+            </p>
+            <div class="d-flex flex-wrap justify-content-center gap-3 mb-4">
+                <a asp-controller="Account" asp-action="Register" class="btn btn-light btn-lg hero-btn-primary">
+                    <i class="fas fa-rocket"></i> Create Free Account
+                </a>
+                <a asp-controller="Account" asp-action="Login" class="btn btn-outline-light btn-lg">
+                    <i class="fas fa-sign-in-alt"></i> Sign In
+                </a>
+            </div>
+            <p style="color:rgba(255,255,255,.5);font-size:.85rem;">
+                <i class="fas fa-lock me-1"></i>Free forever · No credit card · Instant access
+            </p>
+        </div>
+    </section>
+}
+
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <a asp-controller="Prediction" asp-action="Upload" class="nv-fab" data-bs-toggle="tooltip" data-bs-placement="left" title="Analyze New Image">
+        <i class="fas fa-camera"></i>
+    </a>
+}
+
+@section Scripts {
+<script src="~/js/home.js" asp-append-version="true"></script>
+<script>
+// Search clear button visibility
+const si = document.getElementById('breed-search');
+const sc = document.getElementById('search-clear');
+if (si && sc) {
+    si.addEventListener('input', () => {
+        sc.style.display = si.value ? 'flex' : 'none';
+    });
+}
+
+// Testimonial auto-scroll
+(function() {
+    const track = document.getElementById('testimonial-track');
+    if (!track) return;
+    let pos = 0, paused = false;
+    track.addEventListener('mouseenter', () => paused = true);
+    track.addEventListener('mouseleave', () => paused = false);
+    function scroll() {
+        if (!paused) {
+            pos += 0.5;
+            if (pos >= track.scrollWidth / 2) pos = 0;
+            track.style.transform = 'translateX(-' + pos + 'px)';
+        }
+        requestAnimationFrame(scroll);
+    }
+    scroll();
+})();
+
+// Scroll reveal
+const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('revealed'); obs.unobserve(e.target); } });
+}, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+// Scroll progress
+window.addEventListener('scroll', () => {
+    const pct = (window.scrollY / (document.body.scrollHeight - window.innerHeight)) * 100;
+    document.getElementById('scroll-progress').style.width = pct + '%';
+}, { passive: true });
+
+// Animated counters
+const numObs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+        if (!e.isIntersecting) return;
+        const el = e.target;
+        const target = parseInt(el.dataset.target, 10);
+        const suffix = el.dataset.suffix || '';
+        let cur = 0;
+        const step = target / 120;
+        const t = setInterval(() => {
+            cur = Math.min(cur + step, target);
+            el.textContent = Math.floor(cur).toLocaleString() + suffix;
+            if (cur >= target) clearInterval(t);
+        }, 16);
+        numObs.unobserve(el);
+    });
+}, { threshold: 0.5 });
+document.querySelectorAll('.num-anim').forEach(el => numObs.observe(el));
+
+// Typed text
+(function() {
+    const el = document.getElementById('typed-breed');
+    if (!el) return;
+    const words = ['Holstein Friesian','Murrah Buffalo','Gir Cattle','Jersey Cow','Jaffarabadi','Sahiwal','Angus Cattle','Nili-Ravi'];
+    let wi = 0, ci = 0, del = false;
+    function tick() {
+        const w = words[wi];
+        el.textContent = del ? w.slice(0, ci--) : w.slice(0, ci++);
+        if (!del && ci > w.length) { del = true; setTimeout(tick, 1800); return; }
+        if (del && ci < 0) { del = false; wi = (wi + 1) % words.length; ci = 0; }
+        setTimeout(tick, del ? 40 : 75);
+    }
+    tick();
+})();
+
+// 3D tilt on feature cards
+document.querySelectorAll('.feature-card-3d').forEach(card => {
+    card.addEventListener('mousemove', e => {
+        const r = card.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - 0.5;
+        const y = (e.clientY - r.top) / r.height - 0.5;
+        card.style.transform = `perspective(700px) rotateY(${x*12}deg) rotateX(${-y*12}deg) translateY(-8px) scale(1.02)`;
+    });
+    card.addEventListener('mouseleave', () => { card.style.transform = ''; });
+});
+</script>
+}

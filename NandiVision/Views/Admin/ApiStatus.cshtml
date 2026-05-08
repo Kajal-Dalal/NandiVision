@@ -1,0 +1,229 @@
+@using Microsoft.Extensions.Configuration
+@inject IConfiguration Configuration
+@{
+    ViewData["Title"] = "AI API Status";
+    var apiStatus = ViewBag.ApiStatus as NandiVision.Services.ApiHealthStatus;
+    var apiVersion = ViewBag.ApiVersion as string;
+}
+
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="fas fa-heartbeat text-primary"></i> AI API Status</h2>
+            <div>
+                <button id="refreshStatus" class="btn btn-outline-primary me-2">
+                    <i class="fas fa-sync-alt"></i> Refresh
+                </button>
+                <form asp-action="TestApiConnection" method="post" class="d-inline">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-plug"></i> Test Connection
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- API Status Card -->
+<div class="row mb-4">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-server"></i> API Health Status</h5>
+            </div>
+            <div class="card-body" id="statusCard">
+                @if (apiStatus != null)
+                {
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Overall Status</h6>
+                            <p>
+                                <span class="badge @(apiStatus.IsHealthy ? "bg-success" : "bg-danger") fs-6">
+                                    <i class="fas @(apiStatus.IsHealthy ? "fa-check-circle" : "fa-times-circle")"></i>
+                                    @(apiStatus.IsHealthy ? "Healthy" : "Unhealthy")
+                                </span>
+                            </p>
+
+                            <h6>Model Status</h6>
+                            <p>
+                                <span class="badge @(apiStatus.ModelLoaded ? "bg-success" : "bg-warning") fs-6">
+                                    <i class="fas @(apiStatus.ModelLoaded ? "fa-check-circle" : "fa-exclamation-triangle")"></i>
+                                    @(apiStatus.ModelLoaded ? "Loaded" : "Not Loaded")
+                                </span>
+                            </p>
+
+                            <h6>Response Time</h6>
+                            <p class="text-muted">@apiStatus.ResponseTime.TotalMilliseconds.ToString("F0") ms</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Status Message</h6>
+                            <p class="text-muted">@apiStatus.Message</p>
+
+                            <h6>Last Checked</h6>
+                            <p class="text-muted">@apiStatus.LastChecked.ToString("yyyy-MM-dd HH:mm:ss")</p>
+
+                            <h6>API Version</h6>
+                            <p class="text-muted">@(apiVersion ?? "Unknown")</p>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        Unable to retrieve API status. The AI service may be unavailable.
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Configuration Card -->
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-cog"></i> Configuration</h5>
+            </div>
+            <div class="card-body">
+                <h6>API Endpoint</h6>
+                <p class="text-muted small">@Configuration["AIApiSettings:BaseUrl"]</p>
+
+                <h6>Timeout</h6>
+                <p class="text-muted small">@Configuration["AIApiSettings:TimeoutSeconds"] seconds</p>
+
+                <h6>Fallback Mode</h6>
+                <p class="text-muted small">
+                    @(Configuration.GetValue<bool>("AIApiSettings:EnableFallback") ? "Enabled" : "Disabled")
+                </p>
+
+                <h6>Mock Service</h6>
+                <p class="text-muted small">
+                    @(Configuration.GetValue<bool>("AIApiSettings:UseMockService") ? "Enabled" : "Disabled")
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- API Endpoints -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-link"></i> Available Endpoints</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Endpoint</th>
+                                <th>Method</th>
+                                <th>Description</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>/health</code></td>
+                                <td><span class="badge bg-success">GET</span></td>
+                                <td>Health check endpoint</td>
+                                <td>
+                                    <a href="@Configuration["AIApiSettings:BaseUrl"]/health" target="_blank" class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-external-link-alt"></i> Test
+                                    </a>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><code>/predict</code></td>
+                                <td><span class="badge bg-primary">POST</span></td>
+                                <td>Breed prediction endpoint</td>
+                                <td>
+                                    <span class="text-muted">Requires image upload</span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><code>/breeds</code></td>
+                                <td><span class="badge bg-success">GET</span></td>
+                                <td>Supported breeds list</td>
+                                <td>
+                                    <a href="@Configuration["AIApiSettings:BaseUrl"]/breeds" target="_blank" class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-external-link-alt"></i> Test
+                                    </a>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><code>/docs</code></td>
+                                <td><span class="badge bg-info">GET</span></td>
+                                <td>API documentation</td>
+                                <td>
+                                    <a href="@Configuration["AIApiSettings:BaseUrl"]/docs" target="_blank" class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-book"></i> View Docs
+                                    </a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Auto-refresh status every 30 seconds
+        let autoRefresh = setInterval(refreshApiStatus, 30000);
+        
+        document.getElementById('refreshStatus').addEventListener('click', function() {
+            refreshApiStatus();
+        });
+        
+        async function refreshApiStatus() {
+            try {
+                const response = await fetch('@Url.Action("GetApiStatusJson")');
+                const status = await response.json();
+                
+                updateStatusDisplay(status);
+            } catch (error) {
+                console.error('Error refreshing status:', error);
+            }
+        }
+        
+        function updateStatusDisplay(status) {
+            const statusCard = document.getElementById('statusCard');
+            
+            // Update the status display (simplified version)
+            const healthBadge = statusCard.querySelector('.badge');
+            if (healthBadge) {
+                healthBadge.className = `badge ${status.isHealthy ? 'bg-success' : 'bg-danger'} fs-6`;
+                healthBadge.innerHTML = `<i class="fas ${status.isHealthy ? 'fa-check-circle' : 'fa-times-circle'}"></i> ${status.isHealthy ? 'Healthy' : 'Unhealthy'}`;
+            }
+            
+            // Show last updated time
+            const lastChecked = new Date().toLocaleString();
+            console.log(`Status updated at ${lastChecked}: ${status.isHealthy ? 'Healthy' : 'Unhealthy'}`);
+        }
+        
+        // Stop auto-refresh when page is not visible
+        document.addEventListener('visibilitychange', function() {
+            if (document.hidden) {
+                clearInterval(autoRefresh);
+            } else {
+                autoRefresh = setInterval(refreshApiStatus, 30000);
+            }
+        });
+    </script>
+}
+
+@{
+    // Inject configuration for JavaScript access
+    var config = new {
+        baseUrl = Configuration["AIApiSettings:BaseUrl"],
+        timeout = Configuration["AIApiSettings:TimeoutSeconds"]
+    };
+}
+
+<script>
+    window.apiConfig = @Html.Raw(Json.Serialize(config));
+</script>

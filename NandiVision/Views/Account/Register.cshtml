@@ -1,0 +1,133 @@
+@model NandiVision.Models.ViewModels.RegisterViewModel
+@{
+    ViewData["Title"] = "Create Account";
+}
+
+<div class="auth-page">
+    <div class="container">
+        <div class="row justify-content-center align-items-center" style="min-height:calc(100vh - 130px);">
+            <div class="col-12 col-sm-10 col-md-7 col-lg-5 col-xl-4 py-4">
+
+                <!-- Logo -->
+                <div class="text-center mb-4 anim-fade-up">
+                    <div class="d-inline-flex align-items-center justify-content-center mb-3"
+                         style="width:60px;height:60px;background:linear-gradient(135deg,#2563eb,#0ea5e9);border-radius:16px;box-shadow:0 8px 24px rgba(37,99,235,.3);">
+                        <i class="fas fa-eye text-white fs-4"></i>
+                    </div>
+                    <h1 class="h3 fw-800 mb-1">Create your account</h1>
+                    <p class="text-muted small">Join NandiVision AI — it's free</p>
+                </div>
+
+                <!-- Card -->
+                <div class="card border-0 anim-fade-up anim-delay-1">
+                    <div class="card-body p-4 p-sm-5">
+                        <form asp-action="Register" method="post" id="registerForm">
+                            @Html.AntiForgeryToken()
+
+                            <div asp-validation-summary="All"
+                                 class="alert alert-danger d-flex align-items-center gap-2 mb-4">
+                                <i class="fas fa-exclamation-circle flex-shrink-0"></i>
+                                <span></span>
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="Name" class="form-label">Full Name</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-user"></i></span>
+                                    <input asp-for="Name" class="form-control"
+                                           placeholder="Your full name" autocomplete="name" />
+                                </div>
+                                <span asp-validation-for="Name" class="text-danger small mt-1 d-block"></span>
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="Email" class="form-label">Email Address</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-envelope"></i></span>
+                                    <input asp-for="Email" class="form-control"
+                                           placeholder="you@example.com" autocomplete="email" />
+                                </div>
+                                <span asp-validation-for="Email" class="text-danger small mt-1 d-block"></span>
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="Password" class="form-label">Password</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-lock"></i></span>
+                                    <input asp-for="Password" class="form-control"
+                                           placeholder="Min. 6 characters" autocomplete="new-password"
+                                           id="pwdInput" />
+                                    <button type="button" class="input-group-text" style="cursor:pointer;"
+                                            onclick="togglePwd('pwdInput','pwdIcon')" title="Show/hide">
+                                        <i class="fas fa-eye" id="pwdIcon"></i>
+                                    </button>
+                                </div>
+                                <span asp-validation-for="Password" class="text-danger small mt-1 d-block"></span>
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="ConfirmPassword" class="form-label">Confirm Password</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-lock"></i></span>
+                                    <input asp-for="ConfirmPassword" class="form-control"
+                                           placeholder="Repeat password" autocomplete="new-password"
+                                           id="cpwdInput" />
+                                    <button type="button" class="input-group-text" style="cursor:pointer;"
+                                            onclick="togglePwd('cpwdInput','cpwdIcon')" title="Show/hide">
+                                        <i class="fas fa-eye" id="cpwdIcon"></i>
+                                    </button>
+                                </div>
+                                <span asp-validation-for="ConfirmPassword" class="text-danger small mt-1 d-block"></span>
+                            </div>
+
+                            <div class="mb-4">
+                                <label asp-for="UserType" class="form-label">Account Type</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-id-badge"></i></span>
+                                    <select asp-for="UserType" class="form-select">
+                                        <option value="User">Farmer / Veterinarian</option>
+                                        <option value="Admin">Administrator</option>
+                                    </select>
+                                </div>
+                                <span asp-validation-for="UserType" class="text-danger small mt-1 d-block"></span>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary w-100 btn-lg justify-content-center" id="regBtn">
+                                <i class="fas fa-rocket"></i>
+                                <span>Create Account</span>
+                            </button>
+                        </form>
+
+                        <div class="text-center mt-4 pt-3" style="border-top:1px solid var(--nv-border);">
+                            <span class="text-muted small">Already have an account?</span>
+                            <a asp-action="Login" class="fw-600 ms-1 small">Sign in</a>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        function togglePwd(inputId, iconId) {
+            var inp  = document.getElementById(inputId);
+            var icon = document.getElementById(iconId);
+            if (inp.type === 'password') {
+                inp.type = 'text';
+                icon.className = 'fas fa-eye-slash';
+            } else {
+                inp.type = 'password';
+                icon.className = 'fas fa-eye';
+            }
+        }
+        document.getElementById('registerForm').addEventListener('submit', function () {
+            var btn = document.getElementById('regBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Creating account...';
+        });
+    </script>
+}

@@ -1,0 +1,186 @@
+@model NandiVision.Models.ViewModels.PredictionResultViewModel
+@{
+    ViewData["Title"] = "Prediction Result";
+    var confClass = Model.ConfidenceScore >= 80 ? "high" : Model.ConfidenceScore >= 60 ? "medium" : "low";
+    var confColor = Model.ConfidenceScore >= 80 ? "#10b981" : Model.ConfidenceScore >= 60 ? "#f59e0b" : "#ef4444";
+    var confMsg   = Model.ConfidenceScore >= 80 ? "High confidence — reliable prediction" :
+                    Model.ConfidenceScore >= 60 ? "Moderate confidence — verify if needed" :
+                    "Low confidence — consider retaking the image";
+    var circumference = 2 * Math.PI * 60;
+    var offset = circumference - (double)Model.ConfidenceScore / 100 * circumference;
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10 col-xl-9">
+
+            <!-- Success Hero -->
+            <div class="result-hero mb-5 anim-fade-up">
+                <div class="row align-items-center g-4">
+                    <div class="col-md-7">
+                        <div class="d-flex align-items-center gap-2 mb-3">
+                            <div style="width:40px;height:40px;background:rgba(16,185,129,.2);border-radius:50%;display:flex;align-items:center;justify-content:center;">
+                                <i class="fas fa-check text-white"></i>
+                            </div>
+                            <span class="badge bg-white text-primary px-3 py-2 rounded-pill">Analysis Complete</span>
+                        </div>
+                        <h1 class="display-6 fw-800 text-white mb-2">@Model.PredictedBreed</h1>
+                        <p class="mb-0" style="color:rgba(255,255,255,.75);">
+                            <i class="fas fa-clock me-1"></i>
+                            Analyzed @Model.PredictionTime.ToString("MMM dd, yyyy 'at' h:mm tt")
+                        </p>
+                    </div>
+                    <div class="col-md-5 text-center">
+                        <div class="confidence-ring">
+                            <svg width="140" height="140">
+                                <circle class="ring-bg" cx="70" cy="70" r="60"/>
+                                <circle class="ring-fill" cx="70" cy="70" r="60"
+                                        style="stroke:@confColor;stroke-dasharray:@circumference;stroke-dashoffset:@offset"/>
+                            </svg>
+                            <div class="ring-text">
+                                <div class="ring-pct">@Model.ConfidenceScore.ToString("F1")%</div>
+                                <div class="ring-lbl">Confidence</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="row g-4">
+
+                <!-- Left: Image -->
+                <div class="col-md-6 anim-fade-up anim-delay-1">
+                    <div class="card border-0 h-100">
+                        <div class="card-header d-flex align-items-center gap-2">
+                            <i class="fas fa-image text-primary"></i>
+                            <span class="fw-700">Uploaded Image</span>
+                        </div>
+                        <div class="card-body p-4 text-center">
+                            <img src="@Model.ImagePath" alt="@Model.PredictedBreed"
+                                 class="img-fluid rounded-xl shadow-card"
+                                 style="max-height:380px;object-fit:cover;width:100%;" />
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Details -->
+                <div class="col-md-6 anim-fade-up anim-delay-2">
+                    <div class="card border-0 h-100">
+                        <div class="card-header d-flex align-items-center gap-2">
+                            <i class="fas fa-brain text-primary"></i>
+                            <span class="fw-700">AI Analysis</span>
+                        </div>
+                        <div class="card-body p-4">
+
+                            <!-- Confidence Bar -->
+                            <div class="mb-4">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="fw-600 small">Prediction Confidence</span>
+                                    <span class="conf-badge @confClass">
+                                        <i class="fas fa-circle" style="font-size:.5rem;"></i>
+                                        @Model.ConfidenceScore.ToString("F1")%
+                                    </span>
+                                </div>
+                                <div class="progress" style="height:10px;">
+                                    <div class="progress-bar" role="progressbar"
+                                         style="width:@Model.ConfidenceScore%;background:@confColor;"></div>
+                                </div>
+                                <p class="text-muted small mt-2 mb-0">
+                                    <i class="fas fa-info-circle me-1"></i>@confMsg
+                                </p>
+                            </div>
+
+                            <!-- Breed Info Grid -->
+                            @if (Model.BreedDetails != null)
+                            {
+                                <div class="breed-info-grid mb-4">
+                                    <div class="breed-info-item">
+                                        <div class="label">Origin</div>
+                                        <div class="value">
+                                            <i class="fas fa-map-marker-alt text-primary me-1"></i>
+                                            @Model.BreedDetails.Origin
+                                        </div>
+                                    </div>
+                                    <div class="breed-info-item">
+                                        <div class="label">Category</div>
+                                        <div class="value">
+                                            <i class="fas fa-tag text-primary me-1"></i>
+                                            @(Model.BreedDetails.BreedName.Contains("Murrah") || Model.BreedDetails.BreedName.Contains("Nili") || Model.BreedDetails.BreedName.Contains("Surti") || Model.BreedDetails.BreedName.Contains("Jaffarabadi") ? "Buffalo" : "Cattle")
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="mb-4">
+                                    <div class="label mb-2">Description</div>
+                                    <p class="text-muted small mb-0 lh-lg">@Model.BreedDetails.Description</p>
+                                </div>
+
+                                <div>
+                                    <div class="label mb-2">Key Characteristics</div>
+                                    <p class="text-muted small mb-0 lh-lg">@Model.BreedDetails.Characteristics</p>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="alert alert-info border-0 mb-0">
+                                    <i class="fas fa-info-circle me-2"></i>
+                                    Detailed breed information is being updated. Check back soon!
+                                </div>
+                            }
+
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Actions -->
+            <div class="row g-3 mt-3 anim-fade-up anim-delay-3">
+                <div class="col-md-6">
+                    <a asp-action="Upload" class="btn btn-primary btn-lg w-100 d-flex align-items-center justify-content-center gap-2">
+                        <i class="fas fa-camera"></i>
+                        <span>Analyze Another Image</span>
+                    </a>
+                </div>
+                <div class="col-md-6">
+                    <a asp-action="History" class="btn btn-outline-secondary btn-lg w-100 d-flex align-items-center justify-content-center gap-2">
+                        <i class="fas fa-history"></i>
+                        <span>View All Predictions</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Disclaimer -->
+            <div class="alert alert-info border-0 mt-4 anim-fade-up anim-delay-4">
+                <div class="d-flex gap-3">
+                    <div style="flex-shrink:0;">
+                        <i class="fas fa-exclamation-circle fs-5"></i>
+                    </div>
+                    <div>
+                        <p class="fw-700 mb-1">Important Notice</p>
+                        <p class="mb-0 small">
+                            This AI prediction is for informational purposes only. For official breed certification,
+                            veterinary decisions, or livestock transactions, please consult qualified professionals.
+                            Accuracy may vary based on image quality and animal characteristics.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    // Animate confidence ring on load
+    window.addEventListener('load', () => {
+        const ring = document.querySelector('.ring-fill');
+        if (ring) {
+            ring.style.transition = 'stroke-dashoffset 1.5s cubic-bezier(.4,0,.2,1)';
+            setTimeout(() => ring.style.strokeDashoffset = '@offset', 100);
+        }
+    });
+</script>
+}

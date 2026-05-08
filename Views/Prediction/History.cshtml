@@ -1,0 +1,271 @@
+@model IEnumerable<NandiVision.Models.BreedPrediction>
+@{
+    ViewData["Title"] = "Prediction History";
+    var total      = Model.Count();
+    var highConf   = Model.Count(p => p.ConfidenceScore >= 80);
+    var uniqueBreeds = Model.GroupBy(p => p.PredictedBreed).Count();
+    var avgConf    = total > 0 ? Model.Average(p => (double)p.ConfidenceScore) : 0;
+    var topBreed   = Model.GroupBy(p => p.PredictedBreed).OrderByDescending(g => g.Count()).FirstOrDefault()?.Key ?? "—";
+}
+
+<!-- Scroll progress -->
+<div id="hist-progress" style="position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,#2563eb,#8b5cf6);z-index:9999;transition:width .1s linear;border-radius:0 2px 2px 0;"></div>
+
+<div class="container-fluid py-4 px-3 px-md-4">
+
+    <!-- ── Header ── -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 mb-5 hist-reveal">
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+                <div style="width:36px;height:36px;background:linear-gradient(135deg,#2563eb,#8b5cf6);border-radius:10px;display:flex;align-items:center;justify-content:center;">
+                    <i class="fas fa-history text-white" style="font-size:.85rem;"></i>
+                </div>
+                <h1 class="h3 fw-800 mb-0">Prediction History</h1>
+            </div>
+            <p class="text-muted mb-0 small ms-1">All your AI breed identifications in one place</p>
+        </div>
+        <a asp-action="Upload" class="btn btn-primary">
+            <i class="fas fa-camera me-2"></i>New Analysis
+        </a>
+    </div>
+
+    @if (Model.Any())
+    {
+        <!-- ── Stats Row ── -->
+        <div class="row g-3 mb-5">
+            @{
+                var stats = new[]
+                {
+                    new { Val=total.ToString(), Label="Total Predictions", Icon="fa-brain", Grad="linear-gradient(135deg,#2563eb,#1d4ed8)" },
+                    new { Val=highConf.ToString(), Label="High Confidence", Icon="fa-bullseye", Grad="linear-gradient(135deg,#059669,#047857)" },
+                    new { Val=uniqueBreeds.ToString(), Label="Unique Breeds", Icon="fa-dna", Grad="linear-gradient(135deg,#7c3aed,#6d28d9)" },
+                    new { Val=avgConf.ToString("F1")+"%", Label="Avg Confidence", Icon="fa-chart-line", Grad="linear-gradient(135deg,#d97706,#b45309)" },
+                };
+            }
+            @foreach (var s in stats)
+            {
+                <div class="col-6 col-lg-3 hist-reveal">
+                    <div class="hist-stat-card" style="background:@s.Grad;">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <div class="hist-stat-val">@s.Val</div>
+                                <div class="hist-stat-label">@s.Label</div>
+                            </div>
+                            <div class="hist-stat-icon"><i class="fas @s.Icon"></i></div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- ── Filter / Search bar ── -->
+        <div class="hist-toolbar mb-4 hist-reveal">
+            <div class="hist-search-wrap">
+                <i class="fas fa-search hist-search-icon"></i>
+                <input type="text" id="histSearch" class="hist-search-input" placeholder="Search breeds..." />
+            </div>
+            <div class="d-flex gap-2 flex-wrap">
+                <button class="hist-filter-btn active" data-filter="all">All</button>
+                <button class="hist-filter-btn" data-filter="high">High Confidence</button>
+                <button class="hist-filter-btn" data-filter="medium">Moderate</button>
+                <button class="hist-filter-btn" data-filter="low">Low</button>
+            </div>
+            <div class="hist-view-toggle">
+                <button class="hist-view-btn active" id="gridViewBtn" title="Grid view"><i class="fas fa-th"></i></button>
+                <button class="hist-view-btn" id="listViewBtn" title="List view"><i class="fas fa-list"></i></button>
+            </div>
+        </div>
+
+        <!-- ── Grid View ── -->
+        <div id="histGrid" class="row g-4" id="histGrid">
+            @foreach (var prediction in Model.OrderByDescending(p => p.CreatedAt))
+            {
+                var cc = prediction.ConfidenceScore >= 80 ? "high" : prediction.ConfidenceScore >= 60 ? "medium" : "low";
+                var cColor = prediction.ConfidenceScore >= 80 ? "#10b981" : prediction.ConfidenceScore >= 60 ? "#f59e0b" : "#ef4444";
+                <div class="col-sm-6 col-lg-4 hist-card-wrap hist-reveal" data-breed="@prediction.PredictedBreed.ToLower()" data-conf="@cc">
+                    <div class="hist-card">
+                        <!-- Image -->
+                        <div class="hist-card-img-wrap">
+                            <img src="@prediction.ImagePath" alt="@prediction.PredictedBreed" class="hist-card-img" loading="lazy" />
+                            <div class="hist-card-img-overlay">
+                                <a asp-action="Result" asp-route-id="@prediction.Id" class="btn btn-light btn-sm">
+                                    <i class="fas fa-eye me-1"></i>View Result
+                                </a>
+                            </div>
+                            <div class="hist-card-conf-badge" style="background:@cColor;">
+                                @prediction.ConfidenceScore.ToString("F0")%
+                            </div>
+                        </div>
+                        <!-- Body -->
+                        <div class="hist-card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h6 class="fw-700 mb-0">@prediction.PredictedBreed</h6>
+                                <span class="conf-badge @cc">@prediction.ConfidenceScore.ToString("F1")%</span>
+                            </div>
+                            <!-- Mini confidence bar -->
+                            <div class="hist-mini-bar mb-2">
+                                <div class="hist-mini-fill" style="width:@prediction.ConfidenceScore%;background:@cColor;"></div>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="text-muted" style="font-size:.75rem;">
+                                    <i class="fas fa-clock me-1"></i>@prediction.CreatedAt.ToString("MMM dd, yyyy")
+                                </span>
+                                <a asp-action="Result" asp-route-id="@prediction.Id" class="hist-view-link">
+                                    Details <i class="fas fa-arrow-right ms-1"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- ── List View (hidden by default) ── -->
+        <div id="histList" style="display:none;">
+            <div class="hist-list-table">
+                <div class="hist-list-header">
+                    <span>Image</span>
+                    <span>Breed</span>
+                    <span>Confidence</span>
+                    <span>Date</span>
+                    <span>Action</span>
+                </div>
+                @foreach (var prediction in Model.OrderByDescending(p => p.CreatedAt))
+                {
+                    var cc = prediction.ConfidenceScore >= 80 ? "high" : prediction.ConfidenceScore >= 60 ? "medium" : "low";
+                    var cColor = prediction.ConfidenceScore >= 80 ? "#10b981" : prediction.ConfidenceScore >= 60 ? "#f59e0b" : "#ef4444";
+                    <div class="hist-list-row hist-reveal" data-breed="@prediction.PredictedBreed.ToLower()" data-conf="@cc">
+                        <span>
+                            <img src="@prediction.ImagePath" alt="@prediction.PredictedBreed"
+                                 style="width:48px;height:48px;object-fit:cover;border-radius:8px;" loading="lazy" />
+                        </span>
+                        <span class="fw-700">@prediction.PredictedBreed</span>
+                        <span>
+                            <span class="conf-badge @cc">@prediction.ConfidenceScore.ToString("F1")%</span>
+                        </span>
+                        <span class="text-muted small">@prediction.CreatedAt.ToString("MMM dd, yyyy · h:mm tt")</span>
+                        <span>
+                            <a asp-action="Result" asp-route-id="@prediction.Id" class="btn btn-outline-primary btn-sm">
+                                <i class="fas fa-eye me-1"></i>View
+                            </a>
+                        </span>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- No results message -->
+        <div id="noResults" class="text-center py-5" style="display:none;">
+            <div style="width:64px;height:64px;background:var(--nv-surface-2);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;font-size:1.5rem;color:var(--nv-muted);">
+                <i class="fas fa-search"></i>
+            </div>
+            <h5 class="fw-700 mb-1">No results found</h5>
+            <p class="text-muted small">Try a different search term or filter</p>
+        </div>
+    }
+    else
+    {
+        <!-- Empty state -->
+        <div class="hist-empty hist-reveal">
+            <div class="hist-empty-icon">
+                <i class="fas fa-camera-retro"></i>
+            </div>
+            <h4 class="fw-800 mb-2">No Predictions Yet</h4>
+            <p class="text-muted mb-4">You haven't analyzed any images yet. Upload your first photo to get started!</p>
+            <a asp-action="Upload" class="btn btn-primary btn-lg">
+                <i class="fas fa-camera me-2"></i>Analyze Your First Image
+            </a>
+        </div>
+    }
+
+</div>
+
+@section Scripts {
+<script>
+(function() {
+    'use strict';
+
+    /* Scroll progress */
+    window.addEventListener('scroll', () => {
+        const pct = (window.scrollY / (document.body.scrollHeight - window.innerHeight)) * 100;
+        const el = document.getElementById('hist-progress');
+        if (el) el.style.width = pct + '%';
+    }, { passive: true });
+
+    /* Scroll reveal */
+    const obs = new IntersectionObserver(entries => {
+        entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('hist-revealed'); obs.unobserve(e.target); } });
+    }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+    document.querySelectorAll('.hist-reveal').forEach((el, i) => {
+        el.style.transitionDelay = (i * 0.04) + 's';
+        obs.observe(el);
+    });
+
+    /* Search */
+    const searchInput = document.getElementById('histSearch');
+    if (searchInput) {
+        searchInput.addEventListener('input', filterCards);
+    }
+
+    /* Filter buttons */
+    document.querySelectorAll('.hist-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.hist-filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            filterCards();
+        });
+    });
+
+    function filterCards() {
+        const q = (searchInput?.value || '').toLowerCase().trim();
+        const filter = document.querySelector('.hist-filter-btn.active')?.dataset.filter || 'all';
+        const cards = document.querySelectorAll('.hist-card-wrap, .hist-list-row');
+        let visible = 0;
+        cards.forEach(card => {
+            const breed = card.dataset.breed || '';
+            const conf  = card.dataset.conf || '';
+            const matchSearch = !q || breed.includes(q);
+            const matchFilter = filter === 'all' || conf === filter;
+            const show = matchSearch && matchFilter;
+            card.style.display = show ? '' : 'none';
+            if (show) visible++;
+        });
+        const noRes = document.getElementById('noResults');
+        if (noRes) noRes.style.display = visible === 0 ? 'block' : 'none';
+    }
+
+    /* View toggle */
+    const gridBtn = document.getElementById('gridViewBtn');
+    const listBtn = document.getElementById('listViewBtn');
+    const gridEl  = document.getElementById('histGrid');
+    const listEl  = document.getElementById('histList');
+    if (gridBtn && listBtn) {
+        gridBtn.addEventListener('click', () => {
+            gridEl.style.display = ''; listEl.style.display = 'none';
+            gridBtn.classList.add('active'); listBtn.classList.remove('active');
+        });
+        listBtn.addEventListener('click', () => {
+            gridEl.style.display = 'none'; listEl.style.display = '';
+            listBtn.classList.add('active'); gridBtn.classList.remove('active');
+        });
+    }
+
+    /* Stat card counter animation */
+    document.querySelectorAll('.hist-stat-val').forEach(el => {
+        const text = el.textContent.trim();
+        const num = parseFloat(text.replace('%',''));
+        if (isNaN(num)) return;
+        const hasPct = text.includes('%');
+        el.textContent = '0' + (hasPct ? '%' : '');
+        const step = num / 60;
+        let cur = 0;
+        const t = setInterval(() => {
+            cur = Math.min(cur + step, num);
+            el.textContent = (hasPct ? cur.toFixed(1) + '%' : Math.floor(cur).toString());
+            if (cur >= num) clearInterval(t);
+        }, 16);
+    });
+
+})();
+</script>
+}

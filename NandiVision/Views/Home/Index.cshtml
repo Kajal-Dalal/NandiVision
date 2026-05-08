@@ -1,0 +1,430 @@
+﻿@{
+    ViewData["Title"] = "Home";
+}
+
+<!-- ══════════════════════════════════════════
+     HERO
+══════════════════════════════════════════ -->
+<section class="hero-section">
+    <div class="container py-5">
+        <div class="row align-items-center g-5 min-vh-75">
+
+            <!-- Left copy -->
+            <div class="col-lg-6 text-white anim-fade-up">
+                <div class="d-inline-flex align-items-center gap-2 mb-4 px-3 py-2 rounded-pill"
+                     style="background:rgba(255,255,255,.12);font-size:.85rem;font-weight:600;">
+                    <span class="d-inline-block rounded-circle bg-success" style="width:8px;height:8px;"></span>
+                    AI-Powered Livestock Intelligence
+                </div>
+
+                <h1 class="display-4 fw-800 mb-4 text-white" style="line-height:1.15;">
+                    Identify Cattle &amp;<br>Buffalo Breeds<br>
+                    <span style="color:#6ee7b7;">Instantly with AI</span>
+                </h1>
+
+                <p class="fs-5 mb-5" style="color:rgba(255,255,255,.82);max-width:480px;">
+                    Upload a photo and our deep learning model identifies the breed in seconds —
+                    with confidence scores, breed details, and full history tracking.
+                </p>
+
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <div class="d-flex flex-wrap gap-3">
+                        <a asp-controller="Prediction" asp-action="Upload"
+                           class="btn btn-light btn-lg d-flex align-items-center gap-2">
+                            <i class="fas fa-camera"></i> Analyze an Image
+                        </a>
+                        <a asp-controller="Dashboard" asp-action="Index"
+                           class="btn btn-outline-light btn-lg d-flex align-items-center gap-2">
+                            <i class="fas fa-chart-pie"></i> Dashboard
+                        </a>
+                    </div>
+                }
+                else
+                {
+                    <div class="d-flex flex-wrap gap-3">
+                        <a asp-controller="Account" asp-action="Register"
+                           class="btn btn-light btn-lg d-flex align-items-center gap-2">
+                            <i class="fas fa-rocket"></i> Get Started Free
+                        </a>
+                        <a asp-controller="Account" asp-action="Login"
+                           class="btn btn-outline-light btn-lg d-flex align-items-center gap-2">
+                            <i class="fas fa-sign-in-alt"></i> Sign In
+                        </a>
+                    </div>
+                    <p class="mt-3 small" style="color:rgba(255,255,255,.6);">
+                        <i class="fas fa-lock me-1"></i>Free to use · No credit card required
+                    </p>
+                }
+            </div>
+
+            <!-- Right: illustration card -->
+            <div class="col-lg-6 anim-fade-up anim-delay-2">
+                <div class="hero-illustration-card">
+                    <!-- SVG Scene -->
+                    <svg viewBox="0 0 460 310" xmlns="http://www.w3.org/2000/svg"
+                         style="width:100%;height:auto;display:block;border-radius:16px 16px 0 0;">
+                        <defs>
+                            <linearGradient id="hSky" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#38bdf8"/>
+                                <stop offset="100%" stop-color="#bae6fd"/>
+                            </linearGradient>
+                            <linearGradient id="hGrass" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#86efac"/>
+                                <stop offset="100%" stop-color="#16a34a"/>
+                            </linearGradient>
+                            <linearGradient id="hCow" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#92400e"/>
+                                <stop offset="100%" stop-color="#5c2d0e"/>
+                            </linearGradient>
+                        </defs>
+
+                        <!-- Sky -->
+                        <rect width="460" height="220" fill="url(#hSky)"/>
+
+                        <!-- Sun -->
+                        <circle cx="400" cy="50" r="32" fill="#fde68a" opacity=".9"/>
+                        <circle cx="400" cy="50" r="22" fill="#fbbf24"/>
+
+                        <!-- Clouds -->
+                        <g opacity=".85">
+                            <ellipse cx="90"  cy="60" rx="32" ry="16" fill="white"/>
+                            <ellipse cx="112" cy="53" rx="24" ry="14" fill="white"/>
+                            <ellipse cx="68"  cy="57" rx="20" ry="12" fill="white"/>
+                        </g>
+                        <g opacity=".7">
+                            <ellipse cx="270" cy="42" rx="26" ry="13" fill="white"/>
+                            <ellipse cx="290" cy="36" rx="20" ry="11" fill="white"/>
+                        </g>
+
+                        <!-- Hills -->
+                        <ellipse cx="100" cy="225" rx="140" ry="55" fill="#4ade80" opacity=".4"/>
+                        <ellipse cx="370" cy="230" rx="130" ry="50" fill="#22c55e" opacity=".4"/>
+
+                        <!-- Ground -->
+                        <rect y="220" width="460" height="90" fill="url(#hGrass)"/>
+
+                        <!-- Grass blades -->
+                        <g stroke="#15803d" stroke-width="2" stroke-linecap="round">
+                            <line x1="20"  y1="220" x2="16"  y2="206"/>
+                            <line x1="35"  y1="220" x2="39"  y2="207"/>
+                            <line x1="420" y1="220" x2="416" y2="207"/>
+                            <line x1="440" y1="220" x2="444" y2="208"/>
+                            <line x1="200" y1="220" x2="197" y2="209"/>
+                        </g>
+
+                        <!-- ── MAIN COW (Holstein) ── -->
+                        <g transform="translate(248,192)">
+                            <!-- Body -->
+                            <ellipse cx="0" cy="0" rx="78" ry="42" fill="white"/>
+                            <!-- Black patches -->
+                            <ellipse cx="-22" cy="-10" rx="26" ry="16" fill="#1e293b"/>
+                            <ellipse cx="30"  cy="6"   rx="20" ry="13" fill="#1e293b"/>
+                            <ellipse cx="6"   cy="20"  rx="16" ry="11" fill="#1e293b"/>
+                            <!-- Udder -->
+                            <ellipse cx="12" cy="38" rx="20" ry="11" fill="#fda4af"/>
+                            <!-- Neck -->
+                            <rect x="-92" y="-20" width="22" height="30" rx="9" fill="white"/>
+                            <!-- Head -->
+                            <ellipse cx="-106" cy="-10" rx="28" ry="24" fill="white"/>
+                            <ellipse cx="-112" cy="-16" rx="15" ry="11" fill="#1e293b"/>
+                            <!-- Ear -->
+                            <ellipse cx="-100" cy="-32" rx="9" ry="5" fill="#fda4af" transform="rotate(-20,-100,-32)"/>
+                            <!-- Horns -->
+                            <path d="M -120,-24 Q -132,-42 -120,-50" stroke="#d97706" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+                            <path d="M -106,-30 Q -94,-46 -106,-54" stroke="#d97706" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+                            <!-- Eye -->
+                            <circle cx="-118" cy="-13" r="4.5" fill="#0f172a"/>
+                            <circle cx="-117" cy="-14" r="1.8" fill="white"/>
+                            <!-- Nostril -->
+                            <ellipse cx="-128" cy="-4" rx="8" ry="5.5" fill="#fca5a5"/>
+                            <circle cx="-130" cy="-5" r="1.8" fill="#7f1d1d"/>
+                            <circle cx="-126" cy="-5" r="1.8" fill="#7f1d1d"/>
+                            <!-- Legs -->
+                            <rect x="-62" y="36" width="12" height="38" rx="5" fill="#e2e8f0"/>
+                            <rect x="-38" y="36" width="12" height="38" rx="5" fill="#e2e8f0"/>
+                            <rect x="22"  y="36" width="12" height="38" rx="5" fill="#e2e8f0"/>
+                            <rect x="48"  y="36" width="12" height="38" rx="5" fill="#e2e8f0"/>
+                            <!-- Hooves -->
+                            <ellipse cx="-56" cy="76" rx="8" ry="4" fill="#334155"/>
+                            <ellipse cx="-32" cy="76" rx="8" ry="4" fill="#334155"/>
+                            <ellipse cx="28"  cy="76" rx="8" ry="4" fill="#334155"/>
+                            <ellipse cx="54"  cy="76" rx="8" ry="4" fill="#334155"/>
+                            <!-- Tail -->
+                            <path d="M 74,6 Q 92,18 88,36 Q 84,44 78,40" stroke="#94a3b8" stroke-width="6" fill="none" stroke-linecap="round"/>
+                            <ellipse cx="78" cy="41" rx="7" ry="9" fill="#94a3b8"/>
+                        </g>
+
+                        <!-- ── BACKGROUND BUFFALO ── -->
+                        <g transform="translate(108,205) scale(0.62)">
+                            <ellipse cx="0" cy="0" rx="78" ry="42" fill="#44403c"/>
+                            <ellipse cx="-90" cy="-12" rx="30" ry="26" fill="#44403c"/>
+                            <path d="M -112,-28 Q -128,-52 -110,-62" stroke="#d4a017" stroke-width="5" fill="none" stroke-linecap="round"/>
+                            <path d="M -96,-34 Q -80,-56 -96,-66" stroke="#d4a017" stroke-width="5" fill="none" stroke-linecap="round"/>
+                            <circle cx="-108" cy="-16" r="4.5" fill="#0f172a"/>
+                            <circle cx="-107" cy="-17" r="1.8" fill="white"/>
+                            <rect x="-62" y="36" width="12" height="38" rx="5" fill="#292524"/>
+                            <rect x="-38" y="36" width="12" height="38" rx="5" fill="#292524"/>
+                            <rect x="22"  y="36" width="12" height="38" rx="5" fill="#292524"/>
+                            <rect x="48"  y="36" width="12" height="38" rx="5" fill="#292524"/>
+                        </g>
+
+                        <!-- ── AI SCAN OVERLAY ── -->
+                        <!-- Scan frame -->
+                        <rect x="148" y="118" width="192" height="148" rx="8"
+                              fill="none" stroke="#22d3ee" stroke-width="2" stroke-dasharray="10,5" opacity=".95">
+                            <animate attributeName="stroke-dashoffset" values="0;30" dur="1.2s" repeatCount="indefinite"/>
+                        </rect>
+                        <!-- Corner brackets -->
+                        <path d="M148,136 L148,118 L166,118" stroke="#22d3ee" stroke-width="3" fill="none" stroke-linecap="round"/>
+                        <path d="M322,136 L340,118 L322,118" stroke="#22d3ee" stroke-width="3" fill="none" stroke-linecap="round"/>
+                        <path d="M148,248 L148,266 L166,266" stroke="#22d3ee" stroke-width="3" fill="none" stroke-linecap="round"/>
+                        <path d="M322,248 L340,266 L322,266" stroke="#22d3ee" stroke-width="3" fill="none" stroke-linecap="round"/>
+                        <!-- Scan line -->
+                        <line x1="148" y1="192" x2="340" y2="192" stroke="#22d3ee" stroke-width="1.5" opacity=".6">
+                            <animate attributeName="y1" values="118;266;118" dur="2.5s" repeatCount="indefinite"/>
+                            <animate attributeName="y2" values="118;266;118" dur="2.5s" repeatCount="indefinite"/>
+                        </line>
+                        <!-- Label -->
+                        <rect x="148" y="102" width="90" height="18" rx="5" fill="#22d3ee"/>
+                        <text x="154" y="115" font-family="Inter,Arial" font-size="9" fill="#0c4a6e" font-weight="700">AI SCANNING</text>
+                        <!-- Result badge -->
+                        <rect x="148" y="270" width="192" height="32" rx="7" fill="#0f172a" opacity=".88"/>
+                        <text x="158" y="282" font-family="Inter,Arial" font-size="9" fill="#22d3ee" font-weight="700">BREED DETECTED</text>
+                        <text x="158" y="295" font-family="Inter,Arial" font-size="9" fill="white">Holstein Friesian · Confidence 94.2%</text>
+                    </svg>
+
+                    <!-- Stats strip -->
+                    <div class="hero-stats-strip">
+                        <div class="hss-item">
+                            <span class="hss-val">95%</span>
+                            <span class="hss-lbl">Accuracy</span>
+                        </div>
+                        <div class="hss-divider"></div>
+                        <div class="hss-item">
+                            <span class="hss-val">12+</span>
+                            <span class="hss-lbl">Breeds</span>
+                        </div>
+                        <div class="hss-divider"></div>
+                        <div class="hss-item">
+                            <span class="hss-val">&lt;3s</span>
+                            <span class="hss-lbl">Analysis</span>
+                        </div>
+                        <div class="hss-divider"></div>
+                        <div class="hss-item">
+                            <span class="hss-val">Free</span>
+                            <span class="hss-lbl">To Use</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     FEATURES
+══════════════════════════════════════════ -->
+<section class="py-6 bg-white">
+    <div class="container py-5">
+        <div class="text-center mb-5 anim-fade-up">
+            <span class="badge bg-primary-subtle text-primary px-3 py-2 rounded-pill mb-3" style="font-size:.85rem;">
+                Why NandiVision AI?
+            </span>
+            <h2 class="display-6 fw-800 mb-3">Everything you need for<br>livestock breed identification</h2>
+            <p class="text-muted fs-5 mx-auto" style="max-width:520px;">
+                Built for farmers, veterinarians, and agricultural professionals.
+            </p>
+        </div>
+
+        <div class="row g-4">
+            @{
+                var features = new[]
+                {
+                    new { Icon="fa-brain", Color="#2563eb", Bg="#dbeafe", Title="Deep Learning AI",
+                          Desc="CNN-based model trained on thousands of Indian cattle and buffalo images for precise identification.", Badge="95%+ Accuracy" },
+                    new { Icon="fa-bolt", Color="#d97706", Bg="#fef3c7", Title="Instant Results",
+                          Desc="Get breed identification with confidence scores in under 3 seconds — no waiting, no manual lookup.", Badge="< 3 Seconds" },
+                    new { Icon="fa-chart-line", Color="#059669", Bg="#d1fae5", Title="Analytics Dashboard",
+                          Desc="Track all your predictions, view trends, and get insights with real-time charts and statistics.", Badge="Live Updates" },
+                    new { Icon="fa-shield-alt", Color="#7c3aed", Bg="#ede9fe", Title="Secure & Private",
+                          Desc="Your images and data are protected with enterprise-grade security and role-based access control.", Badge="Encrypted" },
+                    new { Icon="fa-mobile-alt", Color="#0891b2", Bg="#cffafe", Title="Mobile Friendly",
+                          Desc="Fully responsive design works perfectly on phones, tablets, and desktops — use it anywhere.", Badge="All Devices" },
+                    new { Icon="fa-book-open", Color="#be185d", Bg="#fce7f3", Title="Breed Encyclopedia",
+                          Desc="Detailed information on each identified breed — origin, characteristics, and agricultural value.", Badge="12+ Breeds" },
+                };
+            }
+            @foreach (var f in features)
+            {
+                <div class="col-md-6 col-lg-4 anim-fade-up">
+                    <div class="card h-100 border-0 p-1">
+                        <div class="card-body p-4">
+                            <div class="d-flex align-items-center gap-3 mb-3">
+                                <div class="feature-icon-box" style="background:@f.Bg;color:@f.Color;">
+                                    <i class="fas @f.Icon"></i>
+                                </div>
+                                <span class="badge rounded-pill" style="background:@f.Bg;color:@f.Color;font-size:.75rem;">@f.Badge</span>
+                            </div>
+                            <h5 class="fw-700 mb-2">@f.Title</h5>
+                            <p class="text-muted mb-0 small lh-lg">@f.Desc</p>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     STATS BANNER
+══════════════════════════════════════════ -->
+<section style="background:linear-gradient(135deg,#1e3a8a 0%,#2563eb 100%);" class="py-5">
+    <div class="container py-3">
+        <div class="row g-4 text-center text-white">
+            <div class="col-6 col-md-3 anim-fade-up">
+                <div class="display-5 fw-800 counter" data-target="10000">0</div>
+                <div class="small mt-1" style="opacity:.8;text-transform:uppercase;letter-spacing:.05em;">Predictions Made</div>
+            </div>
+            <div class="col-6 col-md-3 anim-fade-up anim-delay-1">
+                <div class="display-5 fw-800 counter" data-target="500">0</div>
+                <div class="small mt-1" style="opacity:.8;text-transform:uppercase;letter-spacing:.05em;">Active Users</div>
+            </div>
+            <div class="col-6 col-md-3 anim-fade-up anim-delay-2">
+                <div class="display-5 fw-800">12+</div>
+                <div class="small mt-1" style="opacity:.8;text-transform:uppercase;letter-spacing:.05em;">Supported Breeds</div>
+            </div>
+            <div class="col-6 col-md-3 anim-fade-up anim-delay-3">
+                <div class="display-5 fw-800">95%</div>
+                <div class="small mt-1" style="opacity:.8;text-transform:uppercase;letter-spacing:.05em;">Accuracy Rate</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     BREEDS
+══════════════════════════════════════════ -->
+<section class="py-6 bg-white">
+    <div class="container py-5">
+        <div class="text-center mb-5 anim-fade-up">
+            <h2 class="display-6 fw-800 mb-3">Supported Breeds</h2>
+            <p class="text-muted fs-5">Our AI recognizes major Indian cattle and buffalo breeds</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-6 anim-fade-up">
+                <div class="card border-0 h-100">
+                    <div class="card-header d-flex align-items-center gap-2"
+                         style="background:linear-gradient(135deg,#1e3a8a,#2563eb);color:white;border-radius:20px 20px 0 0;">
+                        <i class="fas fa-water"></i>
+                        <span class="fw-700">Buffalo Breeds</span>
+                        <span class="badge bg-white text-primary ms-auto">4 Breeds</span>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="row g-2">
+                            @foreach (var b in new[]{"Murrah","Nili-Ravi","Surti","Jaffarabadi"})
+                            {
+                                <div class="col-6">
+                                    <div class="d-flex align-items-center gap-2 p-2 rounded-3" style="background:#f1f5f9;">
+                                        <i class="fas fa-check-circle text-success"></i>
+                                        <span class="fw-600 small">@b</span>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 anim-fade-up anim-delay-1">
+                <div class="card border-0 h-100">
+                    <div class="card-header d-flex align-items-center gap-2"
+                         style="background:linear-gradient(135deg,#065f46,#059669);color:white;border-radius:20px 20px 0 0;">
+                        <i class="fas fa-cow"></i>
+                        <span class="fw-700">Cattle Breeds</span>
+                        <span class="badge bg-white text-success ms-auto">8 Breeds</span>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="row g-2">
+                            @foreach (var b in new[]{"Gir","Sahiwal","Red Sindhi","Tharparkar","Kankrej","Ongole","Hariana","Rathi"})
+                            {
+                                <div class="col-6">
+                                    <div class="d-flex align-items-center gap-2 p-2 rounded-3" style="background:#f1f5f9;">
+                                        <i class="fas fa-check-circle text-success"></i>
+                                        <span class="fw-600 small">@b</span>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@if (User.Identity?.IsAuthenticated != true)
+{
+    <!-- CTA -->
+    <section style="background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 100%);" class="py-5">
+        <div class="container py-4 text-center text-white">
+            <h2 class="display-6 fw-800 mb-3">Ready to identify your first breed?</h2>
+            <p class="fs-5 mb-5" style="opacity:.8;max-width:480px;margin:0 auto 2rem;">
+                Join hundreds of farmers and veterinarians already using NandiVision AI.
+            </p>
+            <div class="d-flex flex-wrap justify-content-center gap-3">
+                <a asp-controller="Account" asp-action="Register"
+                   class="btn btn-light btn-lg d-flex align-items-center gap-2">
+                    <i class="fas fa-rocket"></i> Create Free Account
+                </a>
+                <a asp-controller="Account" asp-action="Login"
+                   class="btn btn-outline-light btn-lg d-flex align-items-center gap-2">
+                    <i class="fas fa-sign-in-alt"></i> Sign In
+                </a>
+            </div>
+        </div>
+    </section>
+}
+
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <a asp-controller="Prediction" asp-action="Upload" class="nv-fab"
+       data-bs-toggle="tooltip" data-bs-placement="left" title="Analyze New Image">
+        <i class="fas fa-camera"></i>
+    </a>
+}
+
+<style>
+    .hero-illustration-card {
+        background: rgba(255,255,255,.12);
+        backdrop-filter: blur(16px);
+        border: 1px solid rgba(255,255,255,.2);
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 24px 64px rgba(0,0,0,.25);
+    }
+    .hero-stats-strip {
+        display: flex;
+        align-items: center;
+        justify-content: space-around;
+        padding: 1rem 1.5rem;
+        background: rgba(255,255,255,.08);
+        border-top: 1px solid rgba(255,255,255,.12);
+    }
+    .hss-item { display: flex; flex-direction: column; align-items: center; }
+    .hss-val  { font-size: 1.4rem; font-weight: 800; color: #fff; line-height: 1; }
+    .hss-lbl  { font-size: .7rem; color: rgba(255,255,255,.65); text-transform: uppercase; letter-spacing: .05em; margin-top: 3px; }
+    .hss-divider { width: 1px; height: 36px; background: rgba(255,255,255,.2); }
+
+    .feature-icon-box {
+        width: 48px; height: 48px;
+        border-radius: 12px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 1.2rem;
+        flex-shrink: 0;
+    }
+    .py-6 { padding-top: 5rem; padding-bottom: 5rem; }
+    .fw-700 { font-weight: 700 !important; }
+    .fw-800 { font-weight: 800 !important; }
+    .lh-lg  { line-height: 1.75; }
+</style>

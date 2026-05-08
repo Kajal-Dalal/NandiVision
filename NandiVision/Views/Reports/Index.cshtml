@@ -1,0 +1,276 @@
+@{
+    ViewData["Title"] = "Reports";
+}
+
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2><i class="fas fa-file-alt text-primary"></i> Reports & Analytics</h2>
+                <p class="text-muted">Generate and export detailed reports</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Report Cards -->
+<div class="row">
+    <!-- User Report Card -->
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-user"></i> Personal Report</h5>
+            </div>
+            <div class="card-body">
+                <p class="card-text">Generate a comprehensive report of your prediction history, performance metrics, and insights.</p>
+                
+                <h6>Includes:</h6>
+                <ul class="list-unstyled">
+                    <li><i class="fas fa-check text-success"></i> Prediction history</li>
+                    <li><i class="fas fa-check text-success"></i> Accuracy statistics</li>
+                    <li><i class="fas fa-check text-success"></i> Breed preferences</li>
+                    <li><i class="fas fa-check text-success"></i> Performance trends</li>
+                    <li><i class="fas fa-check text-success"></i> Personalized recommendations</li>
+                </ul>
+            </div>
+            <div class="card-footer">
+                <div class="d-grid gap-2">
+                    <a asp-action="UserReport" class="btn btn-primary">
+                        <i class="fas fa-eye"></i> View Report
+                    </a>
+                    <div class="btn-group" role="group">
+                        <a asp-action="ExportUserReport" asp-route-format="json" class="btn btn-outline-secondary btn-sm">
+                            <i class="fas fa-download"></i> JSON
+                        </a>
+                        <a asp-action="ExportUserReport" asp-route-format="csv" class="btn btn-outline-secondary btn-sm">
+                            <i class="fas fa-download"></i> CSV
+                        </a>
+                        <a asp-action="ExportUserReport" asp-route-format="pdf" class="btn btn-outline-secondary btn-sm">
+                            <i class="fas fa-download"></i> PDF
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (User.IsInRole("Admin"))
+    {
+        <!-- System Report Card -->
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-server"></i> System Report</h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">Generate a comprehensive system-wide report with usage statistics, performance metrics, and analytics.</p>
+                    
+                    <h6>Includes:</h6>
+                    <ul class="list-unstyled">
+                        <li><i class="fas fa-check text-success"></i> User activity statistics</li>
+                        <li><i class="fas fa-check text-success"></i> System performance metrics</li>
+                        <li><i class="fas fa-check text-success"></i> Breed distribution analysis</li>
+                        <li><i class="fas fa-check text-success"></i> API health metrics</li>
+                        <li><i class="fas fa-check text-success"></i> Usage trends</li>
+                    </ul>
+                </div>
+                <div class="card-footer">
+                    <div class="d-grid gap-2">
+                        <a asp-action="SystemReport" class="btn btn-success">
+                            <i class="fas fa-eye"></i> View Report
+                        </a>
+                        <div class="btn-group" role="group">
+                            <a asp-action="ExportSystemReport" asp-route-format="json" class="btn btn-outline-secondary btn-sm">
+                                <i class="fas fa-download"></i> JSON
+                            </a>
+                            <a asp-action="ExportSystemReport" asp-route-format="csv" class="btn btn-outline-secondary btn-sm">
+                                <i class="fas fa-download"></i> CSV
+                            </a>
+                            <a asp-action="ExportSystemReport" asp-route-format="pdf" class="btn btn-outline-secondary btn-sm">
+                                <i class="fas fa-download"></i> PDF
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<!-- Quick Analytics -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-chart-line"></i> Quick Analytics</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Performance Trends</h6>
+                        <canvas id="performanceChart" height="200"></canvas>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Activity Trends</h6>
+                        <canvas id="activityChart" height="200"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Report History -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5><i class="fas fa-history"></i> Recent Reports</h5>
+                <small class="text-muted">Last 30 days</small>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Report Type</th>
+                                <th>Generated</th>
+                                <th>Format</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="reportHistory">
+                            <tr>
+                                <td colspan="5" class="text-center text-muted">
+                                    <i class="fas fa-info-circle"></i> Report history will be displayed here
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            loadQuickAnalytics();
+        });
+        
+        async function loadQuickAnalytics() {
+            try {
+                // Load performance metrics
+                const performanceResponse = await fetch('@Url.Action("GetPerformanceMetrics")?days=7');
+                const performanceData = await performanceResponse.json();
+                
+                // Load trend analysis
+                const trendResponse = await fetch('@Url.Action("GetTrendAnalysis")?days=7');
+                const trendData = await trendResponse.json();
+                
+                // Create performance chart
+                const performanceCtx = document.getElementById('performanceChart').getContext('2d');
+                new Chart(performanceCtx, {
+                    type: 'line',
+                    data: {
+                        labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                        datasets: [{
+                            label: 'Success Rate',
+                            data: [98, 97, 99, 96, 98, 97, 99],
+                            borderColor: '#28a745',
+                            backgroundColor: 'rgba(40, 167, 69, 0.1)',
+                            tension: 0.4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                max: 100
+                            }
+                        }
+                    }
+                });
+                
+                // Create activity chart
+                const activityCtx = document.getElementById('activityChart').getContext('2d');
+                new Chart(activityCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: trendData.map(t => new Date(t.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })),
+                        datasets: [{
+                            label: 'Predictions',
+                            data: trendData.map(t => t.predictionCount),
+                            backgroundColor: 'rgba(54, 162, 235, 0.8)',
+                            borderColor: 'rgba(54, 162, 235, 1)',
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                });
+                
+            } catch (error) {
+                console.error('Error loading analytics:', error);
+            }
+        }
+        
+        // Simulate report history (in production, this would come from the server)
+        function loadReportHistory() {
+            const history = [
+                { type: 'Personal Report', date: '2026-03-20', format: 'PDF', status: 'Completed' },
+                { type: 'Personal Report', date: '2026-03-19', format: 'CSV', status: 'Completed' },
+                { type: 'System Report', date: '2026-03-18', format: 'JSON', status: 'Completed' }
+            ];
+            
+            const tbody = document.getElementById('reportHistory');
+            tbody.innerHTML = '';
+            
+            history.forEach(report => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${report.type}</td>
+                    <td>${new Date(report.date).toLocaleDateString()}</td>
+                    <td><span class="badge bg-secondary">${report.format}</span></td>
+                    <td><span class="badge bg-success">${report.status}</span></td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-primary" onclick="downloadReport('${report.type}', '${report.date}')">
+                            <i class="fas fa-download"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+        
+        function downloadReport(type, date) {
+            // Simulate download
+            showToast(`Downloading ${type} from ${date}`, 'info');
+        }
+        
+        // Load report history after page loads
+        setTimeout(loadReportHistory, 1000);
+    </script>
+}

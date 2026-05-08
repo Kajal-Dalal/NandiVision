@@ -1,0 +1,320 @@
+@model NandiVision.Services.UserReportViewModel
+@{
+    ViewData["Title"] = "Personal Report";
+}
+
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2><i class="fas fa-user-chart text-primary"></i> Personal Report</h2>
+                <p class="text-muted">Generated on @Model.GeneratedAt.ToString("MMMM dd, yyyy 'at' HH:mm")</p>
+            </div>
+            <div>
+                <a asp-action="Index" class="btn btn-outline-secondary me-2">
+                    <i class="fas fa-arrow-left"></i> Back
+                </a>
+                <div class="btn-group">
+                    <button type="button" class="btn btn-primary dropdown-toggle" data-bs-toggle="dropdown">
+                        <i class="fas fa-download"></i> Export
+                    </button>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" asp-action="ExportUserReport" asp-route-format="json">
+                            <i class="fas fa-file-code"></i> JSON Format
+                        </a></li>
+                        <li><a class="dropdown-item" asp-action="ExportUserReport" asp-route-format="csv">
+                            <i class="fas fa-file-csv"></i> CSV Format
+                        </a></li>
+                        <li><a class="dropdown-item" asp-action="ExportUserReport" asp-route-format="pdf">
+                            <i class="fas fa-file-pdf"></i> PDF Format
+                        </a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Summary Cards -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body text-center">
+                <i class="fas fa-brain fa-2x mb-2"></i>
+                <h3>@Model.TotalPredictions</h3>
+                <p class="mb-0">Total Predictions</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white">
+            <div class="card-body text-center">
+                <i class="fas fa-percentage fa-2x mb-2"></i>
+                <h3>@Model.AverageConfidence.ToString("F1")%</h3>
+                <p class="mb-0">Average Confidence</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-info text-white">
+            <div class="card-body text-center">
+                <i class="fas fa-list fa-2x mb-2"></i>
+                <h3>@Model.UserBreedDistribution.Count</h3>
+                <p class="mb-0">Unique Breeds</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-warning text-white">
+            <div class="card-body text-center">
+                <i class="fas fa-chart-line fa-2x mb-2"></i>
+                <h3>@Model.Performance.ConsistencyScore</h3>
+                <p class="mb-0">Consistency Score</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts and Analysis -->
+<div class="row mb-4">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-chart-pie"></i> Breed Distribution</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="breedDistributionChart" height="300"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-trophy"></i> Performance Metrics</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <h6>Improvement Trend</h6>
+                    <div class="d-flex align-items-center">
+                        @if (Model.Performance.ImprovementTrend > 0)
+                        {
+                            <i class="fas fa-arrow-up text-success me-2"></i>
+                            <span class="text-success">+@Model.Performance.ImprovementTrend.ToString("F1")%</span>
+                        }
+                        else if (Model.Performance.ImprovementTrend < 0)
+                        {
+                            <i class="fas fa-arrow-down text-danger me-2"></i>
+                            <span class="text-danger">@Model.Performance.ImprovementTrend.ToString("F1")%</span>
+                        }
+                        else
+                        {
+                            <i class="fas fa-minus text-muted me-2"></i>
+                            <span class="text-muted">No change</span>
+                        }
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <h6>Preferred Category</h6>
+                    <p class="text-muted">@Model.Performance.PreferredBreedCategory</p>
+                </div>
+                
+                <div class="mb-3">
+                    <h6>Consistency Score</h6>
+                    <div class="progress mb-2">
+                        <div class="progress-bar @(Model.Performance.ConsistencyScore >= 80 ? "bg-success" : Model.Performance.ConsistencyScore >= 60 ? "bg-warning" : "bg-danger")" 
+                             style="width: @Model.Performance.ConsistencyScore%">
+                            @Model.Performance.ConsistencyScore%
+                        </div>
+                    </div>
+                    <small class="text-muted">
+                        @if (Model.Performance.ConsistencyScore >= 80)
+                        {
+                            <text>Excellent consistency</text>
+                        }
+                        else if (Model.Performance.ConsistencyScore >= 60)
+                        {
+                            <text>Good consistency</text>
+                        }
+                        else
+                        {
+                            <text>Room for improvement</text>
+                        }
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Predictions -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-history"></i> Recent Predictions</h5>
+            </div>
+            <div class="card-body">
+                @if (Model.RecentPredictions.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Image</th>
+                                    <th>Predicted Breed</th>
+                                    <th>Confidence</th>
+                                    <th>Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var prediction in Model.RecentPredictions)
+                                {
+                                    <tr>
+                                        <td>
+                                            <img src="@prediction.ImagePath" alt="@prediction.Breed" 
+                                                 class="rounded" style="width: 50px; height: 50px; object-fit: cover;">
+                                        </td>
+                                        <td><strong>@prediction.Breed</strong></td>
+                                        <td>
+                                            <span class="badge @(prediction.Confidence >= 80 ? "bg-success" : prediction.Confidence >= 60 ? "bg-warning" : "bg-danger")">
+                                                @prediction.Confidence.ToString("F1")%
+                                            </span>
+                                        </td>
+                                        <td>@prediction.CreatedAt.ToString("MMM dd, yyyy HH:mm")</td>
+                                        <td>
+                                            <a href="@Url.Action("Result", "Prediction", new { id = prediction.Id })" 
+                                               class="btn btn-sm btn-outline-primary">
+                                                <i class="fas fa-eye"></i> View
+                                            </a>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="text-center py-4">
+                        <i class="fas fa-history fa-3x text-muted mb-3"></i>
+                        <p class="text-muted">No predictions found</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recommendations -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-lightbulb"></i> Personalized Recommendations</h5>
+            </div>
+            <div class="card-body">
+                @if (Model.Performance.Recommendations.Any())
+                {
+                    <div class="row">
+                        @foreach (var recommendation in Model.Performance.Recommendations)
+                        {
+                            <div class="col-md-6 mb-3">
+                                <div class="alert alert-info">
+                                    <i class="fas fa-info-circle"></i> @recommendation
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-success">
+                        <i class="fas fa-check-circle"></i> Great job! Your prediction performance is excellent. Keep up the good work!
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            createBreedDistributionChart();
+        });
+        
+        function createBreedDistributionChart() {
+            const breedData = @Html.Raw(Json.Serialize(Model.UserBreedDistribution));
+            
+            const ctx = document.getElementById('breedDistributionChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(breedData),
+                    datasets: [{
+                        data: Object.values(breedData),
+                        backgroundColor: [
+                            '#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0',
+                            '#9966FF', '#FF9F40', '#FF6384', '#C9CBCF',
+                            '#4BC0C0', '#FF6384'
+                        ],
+                        borderWidth: 2,
+                        borderColor: '#fff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                            labels: {
+                                boxWidth: 15,
+                                padding: 15
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                    const percentage = ((context.parsed / total) * 100).toFixed(1);
+                                    return `${context.label}: ${context.parsed} (${percentage}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+}
+
+<style>
+    .card {
+        box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+        border: 1px solid rgba(0, 0, 0, 0.125);
+    }
+    
+    .progress {
+        height: 8px;
+    }
+    
+    .alert {
+        border: none;
+        border-left: 4px solid;
+    }
+    
+    .alert-info {
+        border-left-color: #17a2b8;
+        background-color: rgba(23, 162, 184, 0.1);
+    }
+    
+    .alert-success {
+        border-left-color: #28a745;
+        background-color: rgba(40, 167, 69, 0.1);
+    }
+</style>

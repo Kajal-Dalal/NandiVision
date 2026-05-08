@@ -1,0 +1,491 @@
+
+@model NandiVision.Models.ViewModels.AnalyticsViewModel
+@{
+    ViewData["Title"] = "Analytics";
+    var avgColor = Model.AverageConfidence >= 80 ? "#10b981" : Model.AverageConfidence >= 60 ? "#f59e0b" : "#ef4444";
+}
+
+<!-- Scroll progress -->
+<div id="an-progress" style="position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,#2563eb,#8b5cf6,#10b981);z-index:9999;transition:width .1s linear;border-radius:0 2px 2px 0;"></div>
+
+<div class="container-fluid py-4 px-3 px-md-4">
+
+    <!-- ── Header ── -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 mb-5 an-reveal">
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+                <div style="width:36px;height:36px;background:linear-gradient(135deg,#2563eb,#8b5cf6);border-radius:10px;display:flex;align-items:center;justify-content:center;">
+                    <i class="fas fa-chart-line text-white" style="font-size:.85rem;"></i>
+                </div>
+                <h1 class="h3 fw-800 mb-0">Analytics</h1>
+                @if (Model.IsAdmin)
+                {
+                    <span class="badge" style="background:rgba(37,99,235,.1);color:#2563eb;font-size:.72rem;">System-wide</span>
+                }
+            </div>
+            <p class="text-muted mb-0 small">@(Model.IsAdmin ? "Complete system analytics and insights" : "Your personal prediction analytics")</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a asp-action="Index" class="btn btn-outline-secondary btn-sm">
+                <i class="fas fa-arrow-left me-1"></i>Dashboard
+            </a>
+            <button class="btn btn-primary btn-sm" onclick="exportReport()">
+                <i class="fas fa-download me-1"></i>Export JSON
+            </button>
+        </div>
+    </div>
+
+    @if (Model.TotalPredictions == 0)
+    {
+        <div class="an-empty an-reveal">
+            <div class="an-empty-icon"><i class="fas fa-chart-bar"></i></div>
+            <h4 class="fw-800 mb-2">No Data Yet</h4>
+            <p class="text-muted mb-4">Analyze some images to see your analytics here.</p>
+            <a asp-controller="Prediction" asp-action="Upload" class="btn btn-primary btn-lg">
+                <i class="fas fa-camera me-2"></i>Analyze First Image
+            </a>
+        </div>
+    }
+    else
+    {
+        <!-- ── KPI Cards ── -->
+        <div class="row g-3 mb-5 an-reveal">
+            <div class="col-6 col-lg-3">
+                <div class="an-kpi-card" style="background:linear-gradient(135deg,#1e3a8a,#2563eb);">
+                    <div class="an-kpi-icon"><i class="fas fa-brain"></i></div>
+                    <div class="an-kpi-val counter" data-target="@Model.TotalPredictions">0</div>
+                    <div class="an-kpi-label">Total Predictions</div>
+                    <div class="an-kpi-bar"><div style="width:100%;background:rgba(255,255,255,.3);height:100%;border-radius:99px;"></div></div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="an-kpi-card" style="background:linear-gradient(135deg,#064e3b,#059669);">
+                    <div class="an-kpi-icon"><i class="fas fa-bullseye"></i></div>
+                    <div class="an-kpi-val">@Model.AverageConfidence.ToString("F1")%</div>
+                    <div class="an-kpi-label">Avg Confidence</div>
+                    <div class="an-kpi-bar"><div style="width:@Model.AverageConfidence%;background:rgba(255,255,255,.3);height:100%;border-radius:99px;transition:width 1.5s ease;"></div></div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="an-kpi-card" style="background:linear-gradient(135deg,#4c1d95,#7c3aed);">
+                    <div class="an-kpi-icon"><i class="fas fa-thumbs-up"></i></div>
+                    <div class="an-kpi-val counter" data-target="@Model.HighConfidencePredictions">0</div>
+                    <div class="an-kpi-label">High Confidence</div>
+                    <div class="an-kpi-bar"><div style="width:@(Model.TotalPredictions > 0 ? (Model.HighConfidencePredictions * 100 / Model.TotalPredictions) : 0)%;background:rgba(255,255,255,.3);height:100%;border-radius:99px;transition:width 1.5s ease;"></div></div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="an-kpi-card" style="background:linear-gradient(135deg,#78350f,#d97706);">
+                    <div class="an-kpi-icon"><i class="fas fa-dna"></i></div>
+                    <div class="an-kpi-val">@Model.BreedCounts.Count</div>
+                    <div class="an-kpi-label">Unique Breeds</div>
+                    <div class="an-kpi-bar"><div style="width:@Math.Min(Model.BreedCounts.Count * 5, 100)%;background:rgba(255,255,255,.3);height:100%;border-radius:99px;transition:width 1.5s ease;"></div></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── Charts Row 1 ── -->
+        <div class="row g-4 mb-4">
+            <!-- Confidence Donut -->
+            <div class="col-md-4 an-reveal">
+                <div class="an-card h-100">
+                    <div class="an-card-header">
+                        <i class="fas fa-chart-pie text-primary"></i>
+                        <span>Confidence Split</span>
+                    </div>
+                    <div class="an-card-body">
+                        <div style="position:relative;height:220px;">
+                            <canvas id="confidenceChart"></canvas>
+                        </div>
+                        <div class="an-legend mt-3">
+                            <div class="an-legend-item"><span class="an-legend-dot" style="background:#10b981;"></span><span>High @Model.HighConfidencePredictions</span></div>
+                            <div class="an-legend-item"><span class="an-legend-dot" style="background:#f59e0b;"></span><span>Medium @Model.MediumConfidencePredictions</span></div>
+                            <div class="an-legend-item"><span class="an-legend-dot" style="background:#ef4444;"></span><span>Low @Model.LowConfidencePredictions</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Breed Distribution Bar -->
+            <div class="col-md-8 an-reveal">
+                <div class="an-card h-100">
+                    <div class="an-card-header">
+                        <i class="fas fa-cow text-primary"></i>
+                        <span>Breed Distribution</span>
+                        <span class="ms-auto text-muted small">Top @Math.Min(Model.BreedCounts.Count, 8) breeds</span>
+                    </div>
+                    <div class="an-card-body">
+                        <div style="position:relative;height:220px;">
+                            <canvas id="breedChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── Charts Row 2 ── -->
+        <div class="row g-4 mb-4">
+            <!-- Weekly Trends -->
+            <div class="col-md-8 an-reveal">
+                <div class="an-card h-100">
+                    <div class="an-card-header">
+                        <i class="fas fa-chart-area text-primary"></i>
+                        <span>Weekly Trends</span>
+                        <span class="ms-auto text-muted small">Last 4 weeks</span>
+                    </div>
+                    <div class="an-card-body">
+                        <div style="position:relative;height:220px;">
+                            <canvas id="trendsChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hourly Activity -->
+            <div class="col-md-4 an-reveal">
+                <div class="an-card h-100">
+                    <div class="an-card-header">
+                        <i class="fas fa-clock text-primary"></i>
+                        <span>Peak Hours</span>
+                    </div>
+                    <div class="an-card-body">
+                        <div style="position:relative;height:220px;">
+                            <canvas id="hourlyChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── Breed Performance Table ── -->
+        <div class="row g-4 mb-4">
+            <div class="col-lg-8 an-reveal">
+                <div class="an-card">
+                    <div class="an-card-header">
+                        <i class="fas fa-table text-primary"></i>
+                        <span>Breed Performance</span>
+                    </div>
+                    <div class="an-card-body p-0">
+                        @if (Model.AccuracyMetrics.Any())
+                        {
+                            <div class="an-table-wrap">
+                                <table class="an-table">
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Breed</th>
+                                            <th>Predictions</th>
+                                            <th>Avg Confidence</th>
+                                            <th>Score</th>
+                                            <th>Performance</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @{ int rank = 1; }
+                                        @foreach (var m in Model.AccuracyMetrics)
+                                        {
+                                            var rc = m.AccuracyScore >= 80 ? "#10b981" : m.AccuracyScore >= 60 ? "#f59e0b" : "#ef4444";
+                                            <tr>
+                                                <td><span class="an-rank @(rank == 1 ? "an-rank-1" : rank == 2 ? "an-rank-2" : rank == 3 ? "an-rank-3" : "")">@rank</span></td>
+                                                <td class="fw-700">@m.BreedName</td>
+                                                <td>@m.TotalPredictions</td>
+                                                <td>@m.AverageConfidence.ToString("F1")%</td>
+                                                <td><span class="an-score-badge" style="color:@rc;border-color:@rc;">@m.AccuracyScore.ToString("F0")%</span></td>
+                                                <td style="width:120px;">
+                                                    <div class="an-perf-bar">
+                                                        <div class="an-perf-fill" style="width:@m.AccuracyScore%;background:@rc;"></div>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                            rank++;
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="text-center py-5 text-muted">
+                                <i class="fas fa-info-circle mb-2 d-block fs-3"></i>
+                                Need 5+ predictions per breed for performance analysis
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- Top Breeds + Insights -->
+            <div class="col-lg-4 an-reveal">
+                <div class="an-card mb-4">
+                    <div class="an-card-header">
+                        <i class="fas fa-medal text-primary"></i>
+                        <span>Top Breeds</span>
+                    </div>
+                    <div class="an-card-body">
+                        @foreach (var b in Model.BreedAverageConfidence.OrderByDescending(x => x.Value).Take(5))
+                        {
+                            var bc = b.Value >= 80 ? "#10b981" : b.Value >= 60 ? "#f59e0b" : "#ef4444";
+                            <div class="an-top-breed">
+                                <div class="an-top-breed-info">
+                                    <div class="fw-700 small">@b.Key</div>
+                                    <div class="text-muted" style="font-size:.72rem;">@Model.BreedCounts[b.Key] predictions</div>
+                                </div>
+                                <span class="an-score-badge" style="color:@bc;border-color:@bc;">@b.Value.ToString("F1")%</span>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <!-- Insights -->
+                <div class="an-card">
+                    <div class="an-card-header">
+                        <i class="fas fa-lightbulb text-primary"></i>
+                        <span>Insights</span>
+                    </div>
+                    <div class="an-card-body">
+                        <div class="an-insights">
+                            @if (Model.AverageConfidence >= 80)
+                            {
+                                <div class="an-insight an-insight-good"><i class="fas fa-check-circle"></i><span>Excellent prediction accuracy overall</span></div>
+                            }
+                            else if (Model.AverageConfidence >= 60)
+                            {
+                                <div class="an-insight an-insight-warn"><i class="fas fa-exclamation-triangle"></i><span>Good accuracy — room to improve</span></div>
+                            }
+                            else
+                            {
+                                <div class="an-insight an-insight-bad"><i class="fas fa-times-circle"></i><span>Try clearer, better-lit photos</span></div>
+                            }
+                            @if (Model.HighConfidencePredictions > Model.TotalPredictions * 0.7m)
+                            {
+                                <div class="an-insight an-insight-good"><i class="fas fa-thumbs-up"></i><span>@((Model.HighConfidencePredictions * 100 / Model.TotalPredictions).ToString("F0"))% high-confidence rate</span></div>
+                            }
+                            @if (Model.AccuracyMetrics.Any())
+                            {
+                                <div class="an-insight an-insight-info"><i class="fas fa-star"></i><span>Best: @Model.AccuracyMetrics.First().BreedName (@Model.AccuracyMetrics.First().AccuracyScore.ToString("F0")%)</span></div>
+                            }
+                            @if (Model.PredictionsByHour.Any())
+                            {
+                                var peakHour = Model.PredictionsByHour.OrderByDescending(h => h.Value).First().Key;
+                                <div class="an-insight an-insight-info"><i class="fas fa-clock"></i><span>Peak usage at @peakHour:00</span></div>
+                            }
+                            @if (Model.TotalPredictions < 10)
+                            {
+                                <div class="an-insight an-insight-info"><i class="fas fa-upload"></i><span>Upload more images for richer analytics</span></div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── Day of Week ── -->
+        <div class="row g-4 mb-4">
+            <div class="col-md-6 an-reveal">
+                <div class="an-card">
+                    <div class="an-card-header">
+                        <i class="fas fa-calendar-week text-primary"></i>
+                        <span>Activity by Day of Week</span>
+                    </div>
+                    <div class="an-card-body">
+                        <div style="position:relative;height:200px;">
+                            <canvas id="dayChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 an-reveal">
+                <div class="an-card">
+                    <div class="an-card-header">
+                        <i class="fas fa-chart-bar text-primary"></i>
+                        <span>Confidence Score Ranges</span>
+                    </div>
+                    <div class="an-card-body">
+                        <div style="position:relative;height:200px;">
+                            <canvas id="confRangeChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+</div>
+
+@section Scripts {
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+(function() {
+    /* Scroll progress */
+    window.addEventListener('scroll', () => {
+        const pct = (window.scrollY / (document.body.scrollHeight - window.innerHeight)) * 100;
+        const el = document.getElementById('an-progress');
+        if (el) el.style.width = pct + '%';
+    }, { passive: true });
+
+    /* Scroll reveal */
+    const obs = new IntersectionObserver(entries => {
+        entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('an-revealed'); obs.unobserve(e.target); } });
+    }, { threshold: 0.08 });
+    document.querySelectorAll('.an-reveal').forEach((el, i) => {
+        el.style.transitionDelay = (i * 0.05) + 's';
+        obs.observe(el);
+    });
+
+    /* Counter animation */
+    const cObs = new IntersectionObserver(entries => {
+        entries.forEach(e => {
+            if (!e.isIntersecting) return;
+            const el = e.target;
+            const target = parseInt(el.dataset.target, 10);
+            if (isNaN(target)) return;
+            let cur = 0;
+            const step = target / 70;
+            const t = setInterval(() => {
+                cur = Math.min(cur + step, target);
+                el.textContent = Math.floor(cur).toLocaleString();
+                if (cur >= target) clearInterval(t);
+            }, 16);
+            cObs.unobserve(el);
+        });
+    }, { threshold: 0.5 });
+    document.querySelectorAll('.counter').forEach(el => cObs.observe(el));
+
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    const textColor = isDark ? '#94a3b8' : '#64748b';
+    const gridColor = isDark ? '#334155' : '#f1f5f9';
+    const surfaceColor = isDark ? '#1e293b' : '#ffffff';
+
+    const COLORS = ['#2563eb','#10b981','#f59e0b','#ef4444','#8b5cf6','#0891b2','#d97706','#be185d','#059669','#7c3aed'];
+
+    /* 1. Confidence Donut */
+    new Chart(document.getElementById('confidenceChart'), {
+        type: 'doughnut',
+        data: {
+            labels: ['High (80%+)', 'Medium (60-79%)', 'Low (<60%)'],
+            datasets: [{ data: [@Model.HighConfidencePredictions, @Model.MediumConfidencePredictions, @Model.LowConfidencePredictions],
+                backgroundColor: ['#10b981','#f59e0b','#ef4444'], borderWidth: 3, borderColor: surfaceColor, hoverOffset: 8 }]
+        },
+        options: { responsive:true, maintainAspectRatio:false, cutout:'70%',
+            plugins: { legend:{ display:false }, tooltip:{ callbacks:{ label: ctx => ` ${ctx.label}: ${ctx.raw}` } } }
+        }
+    });
+
+    /* 2. Breed Distribution */
+    const breedData = @Html.Raw(Json.Serialize(Model.BreedCounts.OrderByDescending(b => b.Value).Take(8).ToDictionary(b => b.Key, b => b.Value)));
+    new Chart(document.getElementById('breedChart'), {
+        type: 'bar',
+        data: {
+            labels: Object.keys(breedData),
+            datasets: [{ label: 'Predictions', data: Object.values(breedData),
+                backgroundColor: COLORS.map(c => c + 'cc'), borderColor: COLORS, borderWidth: 2, borderRadius: 8 }]
+        },
+        options: { responsive:true, maintainAspectRatio:false, indexAxis:'y',
+            plugins: { legend:{ display:false } },
+            scales: { x:{ grid:{ color:gridColor }, ticks:{ color:textColor, stepSize:1 } },
+                      y:{ grid:{ display:false }, ticks:{ color:textColor } } }
+        }
+    });
+
+    /* 3. Weekly Trends */
+    const trendsData = @Html.Raw(Json.Serialize(Model.WeeklyTrends));
+    new Chart(document.getElementById('trendsChart'), {
+        type: 'line',
+        data: {
+            labels: trendsData.length ? trendsData.map(t => t.period) : ['No data'],
+            datasets: [
+                { label:'Predictions', data: trendsData.map(t => t.count),
+                  borderColor:'#2563eb', backgroundColor:'rgba(37,99,235,.1)', tension:.4, fill:true, pointRadius:5, pointHoverRadius:7 },
+                { label:'Avg Confidence %', data: trendsData.map(t => t.averageConfidence),
+                  borderColor:'#10b981', backgroundColor:'rgba(16,185,129,.08)', tension:.4, fill:false, yAxisID:'y1', pointRadius:4 }
+            ]
+        },
+        options: { responsive:true, maintainAspectRatio:false,
+            plugins: { legend:{ labels:{ color:textColor, boxWidth:12 } } },
+            scales: {
+                x:{ grid:{ color:gridColor }, ticks:{ color:textColor } },
+                y:{ beginAtZero:true, grid:{ color:gridColor }, ticks:{ color:textColor, stepSize:1 } },
+                y1:{ type:'linear', position:'right', min:0, max:100, grid:{ drawOnChartArea:false }, ticks:{ color:textColor } }
+            }
+        }
+    });
+
+    /* 4. Hourly Activity */
+    const hourlyData = @Html.Raw(Json.Serialize(Model.PredictionsByHour));
+    const hourlyVals = Array.from({length:24}, (_,i) => hourlyData[i] || 0);
+    new Chart(document.getElementById('hourlyChart'), {
+        type: 'bar',
+        data: {
+            labels: Array.from({length:24}, (_,i) => i.toString().padStart(2,'0')+':00'),
+            datasets: [{ label:'Predictions', data: hourlyVals,
+                backgroundColor: hourlyVals.map(v => v === Math.max(...hourlyVals) ? '#2563eb' : 'rgba(37,99,235,.35)'),
+                borderRadius: 4 }]
+        },
+        options: { responsive:true, maintainAspectRatio:false,
+            plugins: { legend:{ display:false } },
+            scales: { x:{ grid:{ display:false }, ticks:{ color:textColor, maxTicksLimit:8 } },
+                      y:{ beginAtZero:true, grid:{ color:gridColor }, ticks:{ color:textColor, stepSize:1 } } }
+        }
+    });
+
+    /* 5. Day of Week Polar */
+    const dayData = @Html.Raw(Json.Serialize(Model.PredictionsByDay));
+    const dayOrder = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+    new Chart(document.getElementById('dayChart'), {
+        type: 'polarArea',
+        data: {
+            labels: dayOrder,
+            datasets: [{ data: dayOrder.map(d => dayData[d] || 0),
+                backgroundColor: COLORS.map(c => c + 'bb'), borderColor: COLORS, borderWidth: 1 }]
+        },
+        options: { responsive:true, maintainAspectRatio:false,
+            plugins: { legend:{ position:'bottom', labels:{ color:textColor, boxWidth:10, font:{ size:10 } } } }
+        }
+    });
+
+    /* 6. Confidence Range Bar */
+    new Chart(document.getElementById('confRangeChart'), {
+        type: 'bar',
+        data: {
+            labels: ['90-100%','80-89%','70-79%','60-69%','<60%'],
+            datasets: [{ label:'Predictions',
+                data: [
+                    @Model.Predictions.Count(p => p.ConfidenceScore >= 90),
+                    @Model.Predictions.Count(p => p.ConfidenceScore >= 80 && p.ConfidenceScore < 90),
+                    @Model.Predictions.Count(p => p.ConfidenceScore >= 70 && p.ConfidenceScore < 80),
+                    @Model.Predictions.Count(p => p.ConfidenceScore >= 60 && p.ConfidenceScore < 70),
+                    @Model.Predictions.Count(p => p.ConfidenceScore < 60)
+                ],
+                backgroundColor: ['#10b981','#34d399','#f59e0b','#fb923c','#ef4444'],
+                borderRadius: 8
+            }]
+        },
+        options: { responsive:true, maintainAspectRatio:false,
+            plugins: { legend:{ display:false } },
+            scales: { x:{ grid:{ display:false }, ticks:{ color:textColor } },
+                      y:{ beginAtZero:true, grid:{ color:gridColor }, ticks:{ color:textColor, stepSize:1 } } }
+        }
+    });
+
+    /* Export */
+    window.exportReport = function() {
+        const data = {
+            generatedAt: new Date().toISOString(),
+            totalPredictions: @Model.TotalPredictions,
+            averageConfidence: @Model.AverageConfidence,
+            highConfidence: @Model.HighConfidencePredictions,
+            mediumConfidence: @Model.MediumConfidencePredictions,
+            lowConfidence: @Model.LowConfidencePredictions,
+            mostPredictedBreed: '@Model.MostPredictedBreed',
+            uniqueBreeds: @Model.BreedCounts.Count,
+            breedDistribution: @Html.Raw(Json.Serialize(Model.BreedCounts)),
+        };
+        const a = document.createElement('a');
+        a.href = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(data, null, 2));
+        a.download = 'nandivision-analytics-' + new Date().toISOString().split('T')[0] + '.json';
+        a.click();
+        if (window.nvToast) nvToast('Analytics exported successfully!', 'success');
+    };
+})();
+</script>
+}

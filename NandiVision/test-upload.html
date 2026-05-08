@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Image Upload</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; }
+        .test-section { margin: 20px 0; padding: 20px; border: 1px solid #ddd; }
+    </style>
+</head>
+<body>
+    <h1>NandiVision Image Upload Test</h1>
+    
+    <div class="test-section">
+        <h2>Test Instructions</h2>
+        <ol>
+            <li>Run the application: <code>dotnet run</code></li>
+            <li>Navigate to: <code>https://localhost:5001</code></li>
+            <li>Register a new account or login with admin credentials</li>
+            <li>Go to "Upload Image" page</li>
+            <li>Upload any image file (JPG, PNG)</li>
+            <li>Verify the mock AI prediction works</li>
+        </ol>
+    </div>
+    
+    <div class="test-section">
+        <h2>Default Admin Credentials</h2>
+        <p><strong>Email:</strong> admin@nandivision.com</p>
+        <p><strong>Password:</strong> Admin@123</p>
+    </div>
+    
+    <div class="test-section">
+        <h2>Expected Features</h2>
+        <ul>
+            <li>✅ File validation (type and size)</li>
+            <li>✅ Image preview before upload</li>
+            <li>✅ Loading spinner during processing</li>
+            <li>✅ Mock AI prediction (random breed with confidence)</li>
+            <li>✅ Prediction result display with breed information</li>
+            <li>✅ Prediction history page</li>
+            <li>✅ User statistics</li>
+        </ul>
+    </div>
+    
+    <div class="test-section">
+        <h2>Mock AI Service</h2>
+        <p>Currently using MockPredictionService that returns random predictions from:</p>
+        <ul>
+            <li>Murrah (Buffalo)</li>
+            <li>Gir (Cattle)</li>
+            <li>Sahiwal (Cattle)</li>
+            <li>Red Sindhi (Cattle)</li>
+            <li>Tharparkar (Cattle)</li>
+        </ul>
+        <p>Confidence scores range from 65-98%</p>
+    </div>
+</body>
+</html>

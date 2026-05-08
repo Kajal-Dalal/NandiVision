@@ -1,0 +1,92 @@
+@model dynamic
+
+@{
+    var widgetId = ViewBag.WidgetId ?? "widget-" + Guid.NewGuid().ToString("N")[..8];
+    var widgetTitle = ViewBag.WidgetTitle ?? "Widget";
+    var widgetIcon = ViewBag.WidgetIcon ?? "fas fa-chart-bar";
+    var widgetClass = ViewBag.WidgetClass ?? "";
+    var refreshable = ViewBag.Refreshable ?? false;
+    var collapsible = ViewBag.Collapsible ?? false;
+}
+
+<div class="card dashboard-widget @widgetClass" id="@widgetId">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">
+            <i class="@widgetIcon"></i> @widgetTitle
+        </h5>
+        <div class="widget-controls">
+            @if (refreshable)
+            {
+                <button class="btn btn-sm btn-outline-secondary me-1" onclick="refreshWidget('@widgetId')">
+                    <i class="fas fa-sync-alt"></i>
+                </button>
+            }
+            @if (collapsible)
+            {
+                <button class="btn btn-sm btn-outline-secondary" data-bs-toggle="collapse" data-bs-target="#@(widgetId)-body">
+                    <i class="fas fa-chevron-up"></i>
+                </button>
+            }
+        </div>
+    </div>
+    <div class="card-body collapse show" id="@(widgetId)-body">
+        @RenderBody()
+    </div>
+</div>
+
+<style>
+    .dashboard-widget {
+        transition: all 0.3s ease;
+        border: 1px solid rgba(0,0,0,0.125);
+        box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075);
+    }
+    
+    .dashboard-widget:hover {
+        box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.15);
+        transform: translateY(-2px);
+    }
+    
+    .widget-controls .btn {
+        padding: 0.25rem 0.5rem;
+    }
+    
+    .widget-loading {
+        opacity: 0.6;
+        pointer-events: none;
+    }
+    
+    .widget-loading::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 20px;
+        height: 20px;
+        margin: -10px 0 0 -10px;
+        border: 2px solid #f3f3f3;
+        border-top: 2px solid #007bff;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+    }
+</style>
+
+<style>
+    @@keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+</style>
+
+<script>
+    function refreshWidget(widgetId) {
+        const widget = document.getElementById(widgetId);
+        widget.classList.add('widget-loading');
+        
+        // Simulate refresh (replace with actual refresh logic)
+        setTimeout(() => {
+            widget.classList.remove('widget-loading');
+            // Trigger custom refresh event
+            widget.dispatchEvent(new CustomEvent('widget-refresh', { detail: { widgetId } }));
+        }, 1000);
+    }
+</script>

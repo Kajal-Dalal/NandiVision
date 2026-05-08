@@ -1,0 +1,253 @@
+@model NandiVision.Models.ViewModels.ImageUploadViewModel
+@{
+    ViewData["Title"] = "Analyze Image";
+}
+
+<!-- Scroll progress -->
+<div id="up-progress" style="position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,#2563eb,#10b981);z-index:9999;transition:width .1s linear;border-radius:0 2px 2px 0;"></div>
+
+<div class="up-page">
+    <!-- Left panel: upload -->
+    <div class="up-left">
+        <div class="up-left-inner">
+
+            <!-- Header -->
+            <div class="up-header anim-fade-up">
+                <div class="up-header-icon">
+                    <i class="fas fa-brain"></i>
+                    <div class="up-header-pulse"></div>
+                </div>
+                <div>
+                    <h1 class="up-title">AI Breed Analyzer</h1>
+                    <p class="up-subtitle">Upload a photo — get instant breed identification</p>
+                </div>
+            </div>
+
+            <!-- Upload card -->
+            <div class="up-card anim-fade-up anim-delay-1">
+                <form asp-action="Upload" method="post" enctype="multipart/form-data" id="uploadForm">
+                    @Html.AntiForgeryToken()
+
+                    <!-- Error -->
+                    <div id="validationMsg" class="up-error d-none" role="alert">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <span id="validationText"></span>
+                    </div>
+
+                    <!-- Drop zone -->
+                    <div class="up-dropzone" id="dropZone" onclick="document.getElementById('imageInput').click()" role="button" tabindex="0" aria-label="Upload image">
+                        <input type="file" name="ImageFile" id="imageInput" accept=".jpg,.jpeg,.png,.webp" />
+
+                        <!-- Empty state -->
+                        <div id="dropContent" class="up-drop-empty">
+                            <div class="up-drop-icon-wrap" id="dropIconWrap">
+                                <i class="fas fa-cloud-upload-alt up-drop-icon"></i>
+                                <div class="up-drop-ring"></div>
+                            </div>
+                            <h5 class="fw-700 mb-1 mt-3">Drop your image here</h5>
+                            <p class="text-muted small mb-3">or click to browse from your device</p>
+                            <div class="up-format-badges">
+                                <span class="up-fmt-badge">JPG</span>
+                                <span class="up-fmt-badge">PNG</span>
+                                <span class="up-fmt-badge">WebP</span>
+                                <span class="up-fmt-badge up-fmt-size">Max 10MB</span>
+                            </div>
+                        </div>
+
+                        <!-- Preview state -->
+                        <div id="previewContent" style="display:none;" class="up-preview">
+                            <div class="up-preview-img-wrap">
+                                <img id="previewImg" src="#" alt="Preview" class="up-preview-img" />
+                                <!-- AI scan overlay on preview -->
+                                <div class="up-preview-scan" id="previewScan">
+                                    <div class="up-scan-line"></div>
+                                    <div class="up-scan-corner up-sc-tl"></div>
+                                    <div class="up-scan-corner up-sc-tr"></div>
+                                    <div class="up-scan-corner up-sc-bl"></div>
+                                    <div class="up-scan-corner up-sc-br"></div>
+                                    <div class="up-scan-label">Ready to Analyze</div>
+                                </div>
+                                <button type="button" class="up-remove-btn" onclick="clearPreview(event)" aria-label="Remove image">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                            <div class="up-meta-row" id="fileMetaRow">
+                                <span class="up-meta-chip"><i class="fas fa-file-image me-1"></i><span id="metaName"></span></span>
+                                <span class="up-meta-chip"><i class="fas fa-weight me-1"></i><span id="metaSize"></span></span>
+                                <span class="up-meta-chip"><i class="fas fa-expand me-1"></i><span id="metaDims"></span></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Analyze button -->
+                    <button type="submit" class="up-analyze-btn" id="analyzeBtn" disabled>
+                        <span class="up-btn-icon"><i class="fas fa-brain"></i></span>
+                        <span class="up-btn-text">Analyze with AI</span>
+                        <span class="up-btn-arrow"><i class="fas fa-arrow-right"></i></span>
+                    </button>
+
+                    <!-- Progress steps (shown during analysis) -->
+                    <div class="up-steps" id="analysisSteps" style="display:none;">
+                        <div class="up-step" id="step1"><div class="up-step-dot"></div><span>Uploading image</span></div>
+                        <div class="up-step" id="step2"><div class="up-step-dot"></div><span>Extracting features</span></div>
+                        <div class="up-step" id="step3"><div class="up-step-dot"></div><span>Running AI model</span></div>
+                        <div class="up-step" id="step4"><div class="up-step-dot"></div><span>Generating result</span></div>
+                    </div>
+                </form>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Right panel: info -->
+    <div class="up-right">
+        <div class="up-right-inner">
+
+            <!-- How it works mini -->
+            <div class="up-info-card anim-fade-up anim-delay-2">
+                <div class="up-info-title"><i class="fas fa-bolt text-warning me-2"></i>How it works</div>
+                <div class="up-steps-mini">
+                    <div class="up-step-mini"><div class="up-step-mini-num">1</div><span>Upload a clear photo of the animal</span></div>
+                    <div class="up-step-mini"><div class="up-step-mini-num">2</div><span>AI analyzes color, texture & patterns</span></div>
+                    <div class="up-step-mini"><div class="up-step-mini-num">3</div><span>Get breed + confidence score instantly</span></div>
+                </div>
+            </div>
+
+            <!-- Tips -->
+            <div class="up-info-card anim-fade-up anim-delay-3">
+                <div class="up-info-title"><i class="fas fa-lightbulb text-success me-2"></i>Best Practices</div>
+                <div class="up-tips">
+                    <div class="up-tip up-tip-good"><i class="fas fa-check-circle"></i><span>Clear, well-lit photo</span></div>
+                    <div class="up-tip up-tip-good"><i class="fas fa-check-circle"></i><span>Full animal visible</span></div>
+                    <div class="up-tip up-tip-good"><i class="fas fa-check-circle"></i><span>Side or front view</span></div>
+                    <div class="up-tip up-tip-good"><i class="fas fa-check-circle"></i><span>Single animal only</span></div>
+                    <div class="up-tip up-tip-bad"><i class="fas fa-times-circle"></i><span>Blurry or dark images</span></div>
+                    <div class="up-tip up-tip-bad"><i class="fas fa-times-circle"></i><span>Multiple animals</span></div>
+                    <div class="up-tip up-tip-bad"><i class="fas fa-times-circle"></i><span>Extreme close-ups</span></div>
+                </div>
+            </div>
+
+            <!-- Supported breeds mini -->
+            <div class="up-info-card anim-fade-up anim-delay-4">
+                <div class="up-info-title"><i class="fas fa-globe text-primary me-2"></i>45+ Breeds Supported</div>
+                <div class="up-breed-scroll">
+                    @foreach (var b in new[]{"Murrah","Holstein Friesian","Gir","Jersey","Jaffarabadi","Sahiwal","Angus","Nili-Ravi","Ongole","Hereford","Red Sindhi","Tharparkar","Simmental","Limousin"})
+                    {
+                        <span class="up-breed-tag">@b</span>
+                    }
+                    <span class="up-breed-tag up-breed-more">+31 more</span>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+(function() {
+    'use strict';
+
+    const dropZone    = document.getElementById('dropZone');
+    const fileInput   = document.getElementById('imageInput');
+    const analyzeBtn  = document.getElementById('analyzeBtn');
+    const dropContent = document.getElementById('dropContent');
+    const previewContent = document.getElementById('previewContent');
+
+    /* Scroll progress */
+    window.addEventListener('scroll', () => {
+        const pct = (window.scrollY / (document.body.scrollHeight - window.innerHeight)) * 100;
+        const el = document.getElementById('up-progress');
+        if (el) el.style.width = pct + '%';
+    }, { passive: true });
+
+    /* Drag & drop */
+    dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('up-drag-over'); });
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('up-drag-over'));
+    dropZone.addEventListener('drop', e => {
+        e.preventDefault();
+        dropZone.classList.remove('up-drag-over');
+        const file = e.dataTransfer.files[0];
+        if (file) handleFile(file);
+    });
+    dropZone.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') fileInput.click(); });
+    fileInput.addEventListener('change', e => { if (e.target.files[0]) handleFile(e.target.files[0]); });
+
+    function handleFile(file) {
+        const allowed = ['image/jpeg','image/jpg','image/png','image/webp'];
+        if (!allowed.includes(file.type)) return showError('Please select a JPG, PNG, or WebP image.');
+        if (file.size > 10 * 1024 * 1024) return showError('File size must be less than 10 MB.');
+
+        const dt = new DataTransfer();
+        dt.items.add(file);
+        fileInput.files = dt.files;
+
+        const reader = new FileReader();
+        reader.onload = ev => {
+            document.getElementById('previewImg').src = ev.target.result;
+            document.getElementById('metaName').textContent = file.name.length > 20 ? file.name.slice(0,18)+'…' : file.name;
+            document.getElementById('metaSize').textContent = formatSize(file.size);
+            const img = new Image();
+            img.onload = () => document.getElementById('metaDims').textContent = img.width + '×' + img.height;
+            img.src = ev.target.result;
+
+            dropContent.style.display = 'none';
+            previewContent.style.display = 'block';
+            analyzeBtn.disabled = false;
+            analyzeBtn.classList.add('up-btn-ready');
+            hideError();
+
+            /* Scan animation */
+            const scan = document.getElementById('previewScan');
+            if (scan) { scan.style.opacity = '1'; setTimeout(() => scan.style.opacity = '0', 2000); }
+        };
+        reader.readAsDataURL(file);
+    }
+
+    window.clearPreview = function(e) {
+        e.stopPropagation();
+        fileInput.value = '';
+        previewContent.style.display = 'none';
+        dropContent.style.display = 'block';
+        analyzeBtn.disabled = true;
+        analyzeBtn.classList.remove('up-btn-ready');
+    };
+
+    function formatSize(b) {
+        if (b < 1024) return b + ' B';
+        if (b < 1024*1024) return (b/1024).toFixed(1) + ' KB';
+        return (b/(1024*1024)).toFixed(2) + ' MB';
+    }
+    function showError(msg) {
+        document.getElementById('validationText').textContent = msg;
+        document.getElementById('validationMsg').classList.remove('d-none');
+    }
+    function hideError() { document.getElementById('validationMsg').classList.add('d-none'); }
+
+    /* Submit with step animation */
+    document.getElementById('uploadForm').addEventListener('submit', function(e) {
+        if (!fileInput.files.length) { e.preventDefault(); return showError('Please select an image first.'); }
+        analyzeBtn.disabled = true;
+        analyzeBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span><span>Analyzing...</span>';
+
+        const steps = document.getElementById('analysisSteps');
+        if (steps) {
+            steps.style.display = 'flex';
+            const stepEls = steps.querySelectorAll('.up-step');
+            stepEls.forEach((s, i) => setTimeout(() => s.classList.add('up-step-active'), i * 600));
+        }
+        document.getElementById('loading-overlay').style.display = 'flex';
+    });
+
+    /* Drop zone icon pulse on hover */
+    dropZone.addEventListener('mouseenter', () => {
+        const wrap = document.getElementById('dropIconWrap');
+        if (wrap) wrap.classList.add('up-icon-pulse');
+    });
+    dropZone.addEventListener('mouseleave', () => {
+        const wrap = document.getElementById('dropIconWrap');
+        if (wrap) wrap.classList.remove('up-icon-pulse');
+    });
+})();
+</script>
+}

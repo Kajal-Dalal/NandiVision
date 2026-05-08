@@ -1,0 +1,79 @@
+/* Hero Background Styles */
+.hero-section {
+    background: linear-gradient(135deg, 
+        rgba(0, 123, 255, 0.9) 0%, 
+        rgba(0, 86, 179, 0.8) 50%, 
+        rgba(0, 123, 255, 0.9) 100%),
+        url('/images/hero-cattle.svg');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    min-height: 80vh;
+    position: relative;
+    overflow: hidden;
+}
+
+.hero-section::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(135deg, 
+        rgba(0, 123, 255, 0.1) 0%, 
+        rgba(0, 86, 179, 0.2) 50%, 
+        rgba(0, 123, 255, 0.1) 100%);
+    z-index: 1;
+}
+
+.hero-section .container {
+    position: relative;
+    z-index: 2;
+}
+
+/* Animated background elements */
+.hero-section::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-image: 
+        radial-gradient(circle at 20% 80%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 40% 40%, rgba(255, 255, 255, 0.05) 0%, transparent 50%);
+    animation: float 6s ease-in-out infinite;
+    z-index: 1;
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+}
+
+/* Mobile optimizations */
+@media (max-width: 768px) {
+    .hero-section {
+        background-attachment: scroll;
+        min-height: 70vh;
+    }
+}
+
+/* Dark theme adjustments */
+[data-theme="dark"] .hero-section {
+    background: linear-gradient(135deg, 
+        rgba(77, 171, 247, 0.8) 0%, 
+        rgba(51, 154, 240, 0.7) 50%, 
+        rgba(77, 171, 247, 0.8) 100%),
+        url('/images/hero-cattle.svg');
+}
+
+[data-theme="dark"] .hero-section::before {
+    background: linear-gradient(135deg, 
+        rgba(26, 26, 26, 0.3) 0%, 
+        rgba(45, 45, 45, 0.4) 50%, 
+        rgba(26, 26, 26, 0.3) 100%);
+}
